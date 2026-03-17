@@ -1,0 +1,5492 @@
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Analytics Enterprise Pro - Analytics Enterprise</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg-primary: #0a0f1a;
+--bg-secondary: #16213e;
+--bg-card: #2a344a;
+--accent-primary: #3b82f6; /* Enterprise Blue */
+--accent-secondary: #6366f1; /* Indigo */
+--accent-success: #10b981; /* Emerald Green */
+--accent-excellent: #059669; /* Darker Green for Ótimo */
+--accent-danger: #ef4444;
+--accent-warning: #f59e0b;
+--text-primary: #f8fafc;
+--text-secondary: #cbd5e1;
+--text-muted: #94a3b8;
+--border-color: #334155;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+--shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+--gradient-primary: linear-gradient(135deg, #3b82f6, #6366f1);
+--gradient-secondary: linear-gradient(135deg, #0a0f1a, #16213e);
+--row-even-bg: rgba(255, 255, 255, 0.025);
+}
+.light-theme {
+--bg-primary: #f0f0f0; /* Mescla de branco e cinza para evitar branco puro */
+--bg-secondary: #e0e0e0;
+--bg-card: #f8f8f8;
+--text-primary: #0f172a;
+--text-secondary: #475569;
+--text-muted: #64748b;
+--border-color: #d0d0d0;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+--shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+--gradient-secondary: linear-gradient(135deg, #f0f0f0, #d0d0d0);
+--row-even-bg: rgba(0, 0, 0, 0.025);
+}
+.light-theme .section-controls button:hover {
+background: rgba(0, 0, 0, 0.05);
+}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Inter', sans-serif;
+}
+html {
+height: auto;
+}
+body {
+background-color: var(--bg-primary);
+color: var(--text-primary);
+line-height: 1.6;
+display: flex;
+flex-direction: column;
+overflow-y: auto;
+height: auto;
+min-height: 100vh;
+}
+.main-container {
+flex: 1;
+display: flex;
+flex-direction: column;
+padding: 0;
+width: 100%;
+min-height: 100vh;
+overflow-y: auto;
+padding-top: 80px;
+}
+header {
+background: var(--gradient-secondary);
+color: var(--text-primary);
+padding: 1rem 0;
+border-bottom: 1px solid var(--border-color);
+box-shadow: var(--shadow);
+position: fixed;
+overflow: hidden;
+flex-shrink: 0;
+width: 100%;
+z-index: 1000;
+}
+header::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--gradient-primary);
+}
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 2rem;
+    max-width: 100%;
+}
+header h1 {
+    font-size: 1.75rem;
+    font-weight: 400;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+header h1 i {
+    color: var(--accent-primary);
+}
+.header-buttons {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+.theme-toggle {
+    background: var(--bg-card);
+    border: none;
+    color: var(--text-primary);
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: var(--shadow);
+}
+.theme-toggle:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-hover);
+}
+.theme-toggle:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.content-area {
+    flex: 1;
+    overflow-y: visible;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+.section-header {
+background: var(--gradient-secondary);
+color: var(--text-primary);
+padding: 1rem 2rem;
+border-radius: 8px;
+box-shadow: var(--shadow);
+position: relative;
+overflow: hidden;
+display: flex;
+align-items: center;
+justify-content: space-between;
+flex-shrink: 0;
+}
+.section-header::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 3px;
+background: var(--gradient-primary);
+}
+.section-title {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-size: 1.5rem;
+font-weight: 400;
+}
+.section-title i {
+color: var(--accent-primary);
+}
+.section-controls {
+display: flex;
+gap: 0.5rem;
+}
+.section-controls button {
+background: none;
+border: none;
+color: var(--text-primary);
+font-size: 1rem;
+cursor: pointer;
+padding: 0.25rem;
+border-radius: 4px;
+transition: background 0.3s ease;
+}
+.section-controls button:hover {
+background: rgba(255, 255, 255, 0.1);
+}
+.financial-parent {
+background: var(--bg-primary);
+border-radius: 12px;
+padding: 0;
+box-shadow: var(--shadow);
+border: 1px solid var(--border-color);
+flex-shrink: 0;
+}
+.dashboard {
+display: grid;
+grid-template-columns: repeat(3, 1fr);
+gap: 0;
+height: 50vh;
+width: 100%;
+}
+.financial-dashboard {
+grid-template-columns: repeat(2, 1fr);
+grid-template-rows: repeat(2, 1fr);
+height: 70vh;
+gap: 0;
+}
+.financial-dashboard .chart-container {
+border-right: 1px solid var(--border-color);
+border-bottom: 1px solid var(--border-color);
+border-left: none;
+border-top: none;
+}
+.financial-dashboard .chart-container:nth-child(1) {
+border-right: 1px solid var(--border-color);
+border-bottom: 1px solid var(--border-color);
+}
+.financial-dashboard .chart-container:nth-child(2) {
+border-left: 1px solid var(--border-color);
+border-bottom: 1px solid var(--border-color);
+}
+.financial-dashboard .chart-container:nth-child(3) {
+border-right: 1px solid var(--border-color);
+border-top: 1px solid var(--border-color);
+}
+.financial-dashboard .chart-container:nth-child(4) {
+border-left: 1px solid var(--border-color);
+border-top: 1px solid var(--border-color);
+}
+.marketing-dashboard {
+grid-template-columns: repeat(2, 1fr);
+grid-template-rows: repeat(2, 1fr);
+height: 70vh;
+}
+.trends-dashboard {
+grid-template-columns: repeat(2, 1fr);
+grid-template-rows: 1fr;
+height: 40vh;
+gap: 0;
+width: 100%;
+}
+.trends-dashboard .chart-container:nth-child(1) {
+border-right: 1px solid var(--border-color);
+}
+.trends-dashboard .chart-container:nth-child(2) {
+border-left: 1px solid var(--border-color);
+}
+.channel-analysis .dashboard {
+height: 40vh;
+}
+.rfm-parent .dashboard {
+height: 40vh;
+}
+.chart-container {
+background: var(--bg-secondary);
+padding: 1rem;
+border-radius: 0;
+box-shadow: none;
+height: 100%;
+border: none;
+transition: all 0.3s ease;
+position: relative;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
+.dashboard .chart-container + .chart-container {
+border-left: 1px solid var(--border-color);
+}
+.dashboard .chart-container:nth-child(3n+1) {
+border-left: none;
+}
+.marketing-dashboard .chart-container + .chart-container {
+border-left: 1px solid var(--border-color);
+}
+.marketing-dashboard .chart-container:nth-child(2n+1) {
+border-left: none;
+}
+.chart-container::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--gradient-primary);
+z-index: 1;
+}
+.chart-container .chart-title {
+position: relative;
+z-index: 2;
+margin-bottom: 0.5rem;
+flex-shrink: 0;
+}
+.chart-container:hover {
+transform: translateY(-2px);
+box-shadow: var(--shadow-hover);
+}
+.chart-wrapper {
+flex: 1;
+height: 100%;
+}
+.chart-title {
+font-size: 1.125rem;
+color: var(--text-primary);
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-weight: 400;
+}
+.chart-title i {
+color: var(--accent-primary);
+}
+.rfm-actions {
+padding: 1.5rem;
+background: var(--bg-card);
+border-top: 1px solid var(--border-color);
+}
+.rfm-actions h3 {
+color: var(--text-primary);
+margin-bottom: 1rem;
+font-size: 1.125rem;
+font-weight: 400;
+}
+.rfm-table {
+width: 100%;
+border-collapse: collapse;
+color: var(--text-secondary);
+}
+.rfm-table th,
+.rfm-table td {
+padding: 0.75rem;
+text-align: left;
+border: 1px solid var(--border-color);
+}
+.rfm-table th {
+background: var(--bg-secondary);
+color: var(--text-primary);
+font-weight: 400;
+position: sticky;
+top: 0;
+font-size: 0.875rem;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+z-index: 10;
+}
+.rfm-table tr:nth-child(even) {
+background: var(--row-even-bg);
+}
+.rfm-table tr:hover {
+background: rgba(59, 130, 246, 0.1);
+cursor: pointer;
+}
+.rfm-table tr:nth-child(1) { background: rgba(16, 185, 129, 0.15); }
+.rfm-table tr:nth-child(2) { background: rgba(59, 130, 246, 0.15); }
+.rfm-table tr:nth-child(3) { background: rgba(139, 92, 246, 0.15); }
+.rfm-table tr:nth-child(4) { background: rgba(245, 158, 11, 0.15); }
+.rfm-table tr:nth-child(5) { background: rgba(239, 68, 68, 0.15); }
+.rfm-table tr:nth-child(6) { background: rgba(148, 163, 184, 0.15); }
+.stats-cards {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+gap: 1.5rem;
+margin-bottom: 0;
+flex-shrink: 0;
+}
+#stats-resumo {
+grid-template-columns: repeat(7, 1fr);
+gap: 0.5rem;
+margin-bottom: 1rem;
+}
+#stats-resumo .stat-card {
+padding: 0.75rem;
+}
+#stats-resumo .stat-value {
+font-size: 1.125rem;
+}
+.stat-label {
+font-size: 0.625rem;
+}
+.overview-cards {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 1.5rem;
+margin-bottom: 1.5rem;
+}
+.overview-cards .stat-card {
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+.overview-cards .stat-change {
+color: white;
+}
+.stat-card {
+background: var(--bg-secondary);
+padding: 1.5rem;
+border-radius: 12px;
+box-shadow: var(--shadow);
+text-align: center;
+border: 1px solid var(--border-color);
+transition: all 0.3s ease;
+position: relative;
+overflow: hidden;
+}
+.stat-card.otimo {
+border-left: 4px solid var(--accent-excellent);
+background: linear-gradient(135deg, rgba(5, 150, 105, 0.05), var(--bg-secondary));
+}
+.stat-card.bom {
+border-left: 4px solid var(--accent-success);
+background: linear-gradient(135deg, rgba(16, 185, 129, 0.05), var(--bg-secondary));
+}
+.stat-card.medio {
+border-left: 4px solid var(--accent-warning);
+background: linear-gradient(135deg, rgba(245, 158, 11, 0.05), var(--bg-secondary));
+}
+.stat-card.ruim {
+border-left: 4px solid var(--accent-danger);
+background: linear-gradient(135deg, rgba(239, 68, 68, 0.05), var(--bg-secondary));
+}
+.stat-card.neutral {
+border-left: 4px solid var(--border-color);
+background: linear-gradient(135deg, rgba(148, 163, 184, 0.05), var(--bg-secondary));
+}
+.stat-card::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 3px;
+background: var(--gradient-primary);
+}
+.stat-card:hover {
+transform: translateY(-2px);
+box-shadow: var(--shadow-hover);
+}
+.stat-icon {
+font-size: 1.5rem;
+margin-bottom: 0.5rem;
+}
+.stat-icon.otimo { color: var(--accent-excellent); }
+.stat-icon.bom { color: var(--accent-success); }
+.stat-icon.medio { color: var(--accent-warning); }
+.stat-icon.ruim { color: var(--accent-danger); }
+.stat-icon.neutral { color: var(--text-muted); }
+.stat-value {
+font-size: 1.5rem;
+font-weight: 400;
+margin: 0.25rem 0;
+color: var(--text-primary);
+}
+.stat-value.otimo { color: var(--accent-excellent); }
+.stat-value.bom { color: var(--accent-success); }
+.stat-value.medio { color: var(--accent-warning); }
+.stat-value.ruim { color: var(--accent-danger); }
+.stat-value.neutral { color: var(--text-primary); }
+.stat-positive {
+color: var(--accent-success);
+}
+.stat-negative {
+color: var(--accent-danger);
+}
+.stat-change {
+font-size: 0.875rem;
+font-weight: 400;
+margin: 0.25rem 0;
+}
+.stat-change.positive {
+color: var(--accent-success);
+}
+.stat-change.negative {
+color: var(--accent-danger);
+}
+.progress-container {
+width: 100%;
+height: 4px;
+background: var(--border-color);
+border-radius: 2px;
+margin-top: 0.5rem;
+overflow: hidden;
+}
+.progress-fill {
+height: 100%;
+border-radius: 2px;
+transition: width 0.3s ease;
+}
+.progress-fill.otimo {
+background: var(--accent-excellent);
+}
+.progress-fill.bom {
+background: var(--accent-success);
+}
+.progress-fill.medio {
+background: var(--accent-warning);
+}
+.progress-fill.ruim {
+background: var(--accent-danger);
+}
+.progress-fill.neutral {
+background: var(--text-muted);
+width: 0%;
+}
+.score-text {
+font-size: 0.75rem;
+color: var(--text-muted);
+margin-top: 0.25rem;
+font-weight: 400;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.stat-label {
+font-size: 0.75rem;
+color: var(--text-muted);
+font-weight: 400;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+margin-bottom: 0.5rem;
+}
+.avaliacao-regra {
+background: var(--bg-secondary);
+padding: 1rem 2rem;
+border-radius: 8px;
+margin-bottom: 1.5rem;
+border: 1px solid var(--border-color);
+flex-shrink: 0;
+}
+.avaliacao-regra h3 {
+color: var(--text-primary);
+margin-bottom: 0.75rem;
+font-size: 1.125rem;
+font-weight: 400;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.avaliacao-regra h3 i {
+color: var(--accent-primary);
+}
+.avaliacao-regra ul {
+list-style: none;
+display: flex;
+gap: 2rem;
+color: var(--text-secondary);
+}
+.avaliacao-regra li {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-size: 0.875rem;
+}
+.avaliacao-regra .otimo {
+color: var(--accent-excellent);
+font-weight: 400;
+}
+.avaliacao-regra .bom {
+color: var(--accent-success);
+font-weight: 400;
+}
+.avaliacao-regra .medio {
+color: var(--accent-warning);
+font-weight: 400;
+}
+.avaliacao-regra .ruim {
+color: var(--accent-danger);
+font-weight: 400;
+}
+.filters {
+background: var(--bg-secondary);
+padding: 2rem;
+border-radius: 12px;
+box-shadow: var(--shadow);
+margin-bottom: 0;
+border: 1px solid var(--border-color);
+flex-shrink: 0;
+}
+.filter-row {
+display: flex;
+flex-wrap: wrap;
+gap: 1.5rem;
+margin-bottom: 1.5rem;
+}
+.filter-group {
+flex: 1;
+min-width: 200px;
+}
+.filter-group.full-width {
+flex: 1 1 100%;
+min-width: 100%;
+}
+.filter-group label {
+display: block;
+margin-bottom: 0.5rem;
+font-weight: 400;
+color: var(--text-secondary);
+font-size: 0.875rem;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+}
+.filter-group select, .filter-group input {
+width: 100%;
+padding: 0.75rem 1rem;
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+font-size: 0.875rem;
+color: var(--text-primary);
+transition: all 0.3s ease;
+}
+.filter-group select:focus, .filter-group input:focus {
+outline: none;
+border-color: var(--accent-primary);
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.paired-inputs {
+display: flex;
+gap: 0.5rem;
+}
+.paired-inputs input {
+flex: 1;
+}
+.filter-bottom-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-top: 1rem;
+gap: 1rem;
+}
+.filter-actions {
+display: flex;
+justify-content: flex-end;
+gap: 0.75rem;
+}
+.export-options {
+display: flex;
+justify-content: flex-start;
+gap: 0.75rem;
+margin-bottom: 0;
+flex-shrink: 0;
+}
+button {
+padding: 0.75rem 1.5rem;
+border: none;
+border-radius: 8px;
+cursor: pointer;
+font-weight: 400;
+transition: all 0.3s ease;
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-size: 0.875rem;
+}
+button:focus {
+outline: none;
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.btn-primary {
+background: var(--gradient-primary);
+color: white;
+box-shadow: 0 4px 6px rgba(59, 130, 246, 0.3);
+}
+.btn-secondary {
+background: var(--bg-card);
+color: var(--text-primary);
+border: 1px solid var(--border-color);
+}
+.btn-success {
+background: linear-gradient(135deg, var(--accent-success), #059669);
+color: white;
+box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);
+}
+button:hover {
+transform: translateY(-1px);
+box-shadow: var(--shadow-hover);
+}
+.btn-primary:hover {
+box-shadow: 0 6px 12px rgba(59, 130, 246, 0.4);
+}
+.btn-success:hover {
+box-shadow: 0 6px 12px rgba(16, 185, 129, 0.4);
+}
+.data-table-container {
+background: var(--bg-secondary);
+padding: 1rem;
+border-radius: 12px;
+box-shadow: var(--shadow);
+margin-bottom: 0;
+overflow: hidden;
+border: 1px solid var(--border-color);
+height: auto;
+flex-shrink: 0;
+display: block;
+min-height: auto;
+}
+.data-table-header {
+display: flex;
+align-items: center;
+justify-content: flex-start;
+gap: 1rem;
+margin-bottom: 1rem;
+flex-wrap: wrap;
+flex-shrink: 0;
+padding: 0;
+}
+.table-title {
+font-size: 1.5rem;
+font-weight: 400;
+color: var(--text-primary);
+display: flex;
+align-items: center;
+gap: 0.5rem;
+flex-shrink: 0;
+}
+.table-title i {
+color: var(--accent-primary);
+}
+.record-counter {
+color: var(--text-secondary);
+font-size: 0.875rem;
+flex-shrink: 0;
+}
+.table-search {
+position: relative;
+flex: 1;
+max-width: 300px;
+}
+.table-search input {
+width: 100%;
+padding: 0.75rem 1rem 0.75rem 2.5rem;
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+color: var(--text-primary);
+font-size: 0.875rem;
+transition: all 0.3s ease;
+}
+.table-search input:focus {
+outline: none;
+border-color: var(--accent-primary);
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.table-search input::placeholder {
+color: var(--text-muted);
+}
+.table-search i {
+position: absolute;
+left: 1rem;
+top: 50%;
+transform: translateY(-50%);
+color: var(--text-muted);
+}
+.table-controls {
+display: flex;
+gap: 0.5rem;
+flex-shrink: 0;
+margin-left: auto;
+}
+.table-controls button {
+padding: 0.5rem 1rem;
+font-size: 0.875rem;
+}
+.table-wrapper {
+overflow-x: auto;
+min-height: 0;
+position: relative;
+height: auto;
+border-radius: 8px;
+border: 1px solid var(--border-color);
+}
+table {
+width: 100%;
+border-collapse: collapse;
+table-layout: auto;
+background: var(--bg-card);
+}
+th, td {
+padding: 0.5rem 0.4rem;
+text-align: left;
+border-bottom: 1px solid var(--border-color);
+word-break: break-word;
+overflow: hidden;
+text-overflow: ellipsis;
+white-space: nowrap;
+font-size: 0.7rem;
+color: var(--text-secondary);
+vertical-align: middle;
+color: var(--text-secondary);
+vertical-align: middle;
+transition: background-color 0.2s ease, transform 0.2s ease;
+}
+th {
+background: var(--bg-secondary);
+font-weight: 400;
+color: var(--text-primary);
+position: sticky;
+top: 0;
+font-size: 0.6rem;
+text-transform: uppercase;
+letter-spacing: 0.05em;
+z-index: 10;
+user-select: none;
+border-right: 1px solid var(--border-color);
+border-bottom: 2px solid var(--accent-primary);
+cursor: pointer;
+transition: background-color 0.2s ease, color 0.2s ease;
+}
+th:first-child {
+border-left: none;
+}
+th:last-child {
+border-right: none;
+}
+th:hover {
+background: var(--accent-primary);
+color: white;
+cursor: pointer;
+}
+th.sort-asc::after {
+content: ' ▲';
+font-size: 0.75rem;
+color: var(--accent-success);
+transition: opacity 0.2s ease;
+}
+th.sort-desc::after {
+content: ' ▼';
+font-size: 0.75rem;
+color: var(--accent-warning);
+transition: opacity 0.2s ease;
+}
+tr:nth-child(even) {
+background: var(--row-even-bg);
+}
+tr:hover {
+background: rgba(59, 130, 246, 0.08);
+color: var(--text-primary);
+transform: translateX(2px);
+}
+.positive {
+color: var(--accent-success);
+font-weight: 400;
+}
+.negative {
+color: var(--accent-danger);
+font-weight: 400;
+}
+.context-menu {
+position: absolute;
+background: var(--bg-card);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+padding: 0.5rem 0;
+z-index: 1000;
+display: none;
+min-width: 150px;
+box-shadow: var(--shadow-hover);
+transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.context-menu ul {
+list-style: none;
+margin: 0;
+padding: 0;
+}
+.context-menu li {
+padding: 0.75rem 1rem;
+cursor: pointer;
+color: var(--text-primary);
+transition: background 0.2s;
+}
+.context-menu li:hover {
+background: rgba(59, 130, 246, 0.1);
+}
+.pagination {
+display: flex;
+justify-content: center;
+margin-top: 1.5rem;
+gap: 0.25rem;
+flex-shrink: 0;
+}
+.pagination button {
+padding: 0.5rem 1rem;
+background: var(--bg-card);
+color: var(--text-primary);
+border: 1px solid var(--border-color);
+font-size: 0.875rem;
+border-radius: 6px;
+transition: all 0.3s ease;
+}
+.pagination button:hover:not(:disabled) {
+background: var(--accent-primary);
+color: white;
+border-color: var(--accent-primary);
+}
+.pagination button.active {
+background: var(--accent-primary);
+color: white;
+border-color: var(--accent-primary);
+}
+.pagination button:disabled {
+opacity: 0.5;
+cursor: not-allowed;
+}
+.upload-section {
+background: var(--bg-secondary);
+padding: 2rem;
+border-radius: 12px;
+box-shadow: var(--shadow);
+border: 1px solid var(--border-color);
+margin-bottom: 0.5rem;
+flex-shrink: 0;
+}
+.upload-controls {
+display: flex;
+gap: 1rem;
+margin-bottom: 1rem;
+}
+.upload-section p {
+color: var(--text-muted);
+font-size: 0.875rem;
+}
+/* Scrollbar personalizada */
+::-webkit-scrollbar {
+width: 6px;
+height: 6px;
+}
+::-webkit-scrollbar-track {
+background: var(--bg-secondary);
+border-radius: 3px;
+}
+::-webkit-scrollbar-thumb {
+background: var(--border-color);
+border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: var(--accent-primary);
+}
+/* Animações */
+@keyframes fadeIn {
+from { opacity: 0; transform: translateY(20px); }
+to { opacity: 1; transform: translateY(0); }
+}
+.fade-in {
+animation: fadeIn 0.6s ease forwards;
+}
+/* Estilos para KPI NRR */
+.kpi-value {
+font-size: 2.5rem;
+font-weight: 400;
+color: var(--accent-success);
+text-align: center;
+margin: -0.25rem 0 0.25rem 0;
+}
+.kpi-subtitle {
+color: var(--text-muted);
+text-align: center;
+font-size: 0.875rem;
+margin-bottom: 1rem;
+}
+#nrr-line-chart {
+width: 100% !important;
+height: 150px !important;
+}
+/* Drag and Drop */
+th.drag-over {
+background: var(--accent-primary) !important;
+color: white !important;
+}
+/* Hidden columns */
+.hidden-column {
+display: none;
+}
+/* Estilos para o Mapa de Calor RFM */
+.rfm-heatmap {
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+height: 100%;
+padding: 1rem;
+}
+.rfm-heatmap-table {
+border-collapse: collapse;
+font-size: 0.8rem;
+color: var(--text-primary);
+}
+.rfm-heatmap-table th,
+.rfm-heatmap-table td {
+border: 1px solid var(--border-color);
+padding: 1rem;
+text-align: center;
+min-width: 60px;
+height: 60px;
+position: relative;
+}
+.rfm-heatmap-table th {
+background: var(--bg-secondary);
+color: var(--text-primary);
+font-weight: 400;
+font-size: 0.75rem;
+text-transform: uppercase;
+}
+.rfm-heatmap-table .cell-low { background-color: #ef4444; color: white; }
+.rfm-heatmap-table .cell-med { background-color: #f59e0b; color: white; }
+.rfm-heatmap-table .cell-high { background-color: #10b981; color: white; }
+.rfm-heatmap-table .cell-value {
+position: absolute;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+font-weight: 600;
+}
+.rfm-heatmap-labels {
+display: flex;
+justify-content: space-around;
+width: 100%;
+margin-top: 0.5rem;
+}
+.rfm-heatmap-label {
+font-size: 0.75rem;
+color: var(--text-secondary);
+text-align: center;
+min-width: 60px;
+}
+/* Ajustes para os gráficos RFM - Aumentar ligeiramente o tamanho */
+.rfm-dashboard .chart-container:nth-child(2) .chart-wrapper { /* Clientes por Categoria RFM */
+height: 85% !important;
+max-height: 320px;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 10px;
+}
+.rfm-dashboard .chart-container:nth-child(2) canvas {
+max-height: 100% !important;
+width: 100% !important;
+max-width: 360px;
+}
+.rfm-dashboard .chart-container:nth-child(3) .chart-wrapper { /* Novos vs Recorrentes */
+height: 100% !important;
+max-height: 320px;
+display: flex;
+align-items: center;
+justify-content: center;
+padding: 10px;
+}
+.rfm-dashboard .chart-container:nth-child(3) canvas {
+max-height: 100% !important;
+width: 100% !important;
+max-width: 360px;
+}
+/* Responsivo para mobile */
+@media (max-width: 768px) {
+.rfm-dashboard .chart-container:nth-child(2) .chart-wrapper,
+.rfm-dashboard .chart-container:nth-child(3) .chart-wrapper {
+height: 75% !important;
+max-height: 260px;
+}
+.rfm-dashboard .chart-container:nth-child(2) canvas,
+.rfm-dashboard .chart-container:nth-child(3) canvas {
+max-width: 320px;
+}
+}
+/* Responsividade */
+@media (max-width: 1100px) {
+.dashboard {
+grid-template-columns: 1fr;
+height: auto;
+}
+.financial-dashboard {
+grid-template-columns: 1fr;
+grid-template-rows: repeat(4, 1fr);
+height: auto;
+}
+.marketing-dashboard {
+grid-template-columns: 1fr;
+grid-template-rows: repeat(4, 1fr);
+height: auto;
+}
+.trends-dashboard {
+grid-template-columns: 1fr;
+grid-template-rows: repeat(2, 1fr);
+height: auto;
+}
+.channel-analysis .dashboard,
+.rfm-parent .dashboard {
+height: auto;
+}
+.chart-container {
+height: 40vh;
+}
+.stats-cards, .overview-cards {
+grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+}
+.data-table-container {
+padding: 0.5rem;
+}
+th, td {
+padding: 0.4rem 0.2rem;
+font-size: 0.6rem;
+}
+}
+@media (max-width: 768px) {
+.content-area {
+padding: 1rem;
+gap: 1rem;
+}
+.header-content {
+flex-direction: column;
+gap: 1rem;
+text-align: center;
+padding: 0 1rem;
+}
+.filter-row {
+flex-direction: column;
+}
+.filter-group {
+min-width: 100%;
+}
+.export-options {
+justify-content: center;
+}
+.filter-actions {
+justify-content: center;
+}
+.filter-bottom-row {
+flex-direction: column;
+gap: 1rem;
+}
+.section-header {
+padding: 1rem;
+}
+.filters, .data-table-container, .upload-section {
+padding: 1.5rem;
+}
+.avaliacao-regra ul {
+flex-direction: column;
+gap: 0.5rem;
+}
+.overview-cards {
+grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.upload-controls {
+flex-direction: column;
+}
+.data-table-header {
+flex-direction: column;
+align-items: stretch;
+gap: 1rem;
+}
+.table-search {
+max-width: none;
+}
+th, td {
+padding: 0.4rem 0.2rem;
+font-size: 0.6rem;
+}
+.rfm-heatmap-table th,
+.rfm-heatmap-table td {
+padding: 0.5rem;
+min-width: 40px;
+height: 40px;
+font-size: 0.7rem;
+}
+}
+.section-content {
+display: block;
+}
+.chart-selector {
+display: none;
+position: absolute;
+top: 5px;
+right: 5px;
+background: var(--bg-card);
+padding: 5px;
+border-radius: 6px;
+box-shadow: var(--shadow);
+z-index: 5;
+gap: 3px;
+align-items: center;
+}
+.chart-container:hover .chart-selector {
+display: flex;
+}
+.chart-selector select, .chart-selector button {
+background: none;
+border: none;
+color: var(--text-primary);
+cursor: pointer;
+padding: 3px;
+transition: color 0.3s;
+}
+.chart-selector select:hover, .chart-selector button:hover {
+color: var(--accent-primary);
+}
+.chart-selector label {
+display: flex;
+align-items: center;
+gap: 3px;
+color: var(--text-primary);
+cursor: pointer;
+}
+.color-palette {
+display: none;
+position: absolute;
+top: 100%;
+right: 0;
+background: var(--bg-card);
+padding: 10px;
+border-radius: 6px;
+box-shadow: var(--shadow-hover);
+z-index: 10;
+flex-direction: column;
+gap: 5px;
+}
+.color-palette label {
+display: flex;
+align-items: center;
+gap: 5px;
+font-size: 0.8rem;
+color: var(--text-secondary);
+}
+#chart-modal {
+display: none;
+position: fixed;
+top: 0;
+left: 0;
+width: 100vw;
+height: 100vh;
+background: rgba(0, 0, 0, 0.5);
+z-index: 2000;
+align-items: center;
+justify-content: center;
+}
+#expanded-chart-container {
+width: 90%;
+height: 90%;
+background: var(--bg-card);
+border-radius: 12px;
+padding: 20px;
+position: relative;
+resize: both;
+overflow: hidden;
+box-shadow: var(--shadow-hover);
+}
+#expanded-chart-wrapper {
+width: 100%;
+height: calc(100% - 40px);
+}
+.chat-container {
+background: var(--bg-card);
+padding: 1rem;
+border-radius: 8px;
+display: flex;
+flex-direction: column;
+height: 400px;
+}
+.chat-messages {
+flex: 1;
+overflow-y: auto;
+display: flex;
+flex-direction: column;
+gap: 1rem;
+padding: 1rem;
+}
+.message {
+max-width: 80%;
+padding: 0.75rem 1rem;
+border-radius: 8px;
+}
+.message.user {
+background: var(--accent-primary);
+color: white;
+align-self: flex-end;
+}
+.message.ai {
+background: var(--bg-secondary);
+color: var(--text-primary);
+align-self: flex-start;
+}
+.chat-input {
+display: flex;
+gap: 0.5rem;
+padding: 0.5rem;
+border-top: 1px solid var(--border-color);
+}
+.chat-input input {
+flex: 1;
+padding: 0.75rem;
+background: var(--bg-primary);
+border: 1px solid var(--border-color);
+border-radius: 8px;
+color: var(--text-primary);
+}
+.chat-input button {
+padding: 0.75rem 1.5rem;
+}
+.title-container {
+display: flex;
+flex-direction: column;
+gap: 0.2rem;
+}
+.status-list {
+display: flex;
+flex-direction: column;
+gap: 0.1rem;
+font-size: 0.875rem;
+color: var(--text-primary);
+}
+.status-list div {
+display: flex;
+align-items: center;
+gap: 0.5rem;
+}
+.online {
+color: var(--accent-success);
+display: flex;
+align-items: center;
+gap: 0.3rem;
+margin-left: auto;
+}
+.online::before {
+content: '●';
+font-size: 0.8rem;
+}
+/* Custom Alert and Confirm Styles */
+.custom-modal {
+position: fixed;
+top: 0;
+left: 0;
+width: 100%;
+height: 100%;
+background: rgba(0, 0, 0, 0.5);
+display: none;
+align-items: center;
+justify-content: center;
+z-index: 3000;
+}
+.custom-modal-content {
+background: #1e1e1e; /* Dark background like images */
+color: #ffffff;
+border-radius: 8px 8px 0 0;
+padding: 1rem;
+width: 300px;
+text-align: center;
+box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+}
+.custom-modal-title {
+font-size: 1rem;
+margin-bottom: 0.5rem;
+}
+.custom-modal-message {
+font-size: 0.875rem;
+margin-bottom: 1rem;
+}
+.custom-modal-buttons {
+display: flex;
+justify-content: center;
+gap: 0.5rem;
+}
+.custom-modal-btn {
+padding: 0.5rem 1rem;
+border: none;
+border-radius: 20px;
+cursor: pointer;
+font-size: 0.875rem;
+transition: background 0.3s;
+}
+.custom-modal-ok {
+background: #6366f1;
+color: white;
+}
+.custom-modal-cancel {
+background: #94a3b8;
+color: white;
+}
+.custom-modal-btn:hover {
+opacity: 0.9;
+}
+/* Tooltip Styles */
+.stat-card, .chart-container {
+position: relative;
+}
+.tooltip-content {
+  display: none;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  padding: 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+  z-index: 10;
+  text-align: center;
+  max-width: 90%;
+  box-shadow: var(--shadow-hover);
+  font-size: 0.8rem; /* Diminuído o tamanho do texto */
+}
+.tooltip-icon {
+  position: absolute;
+  bottom: 3px;
+  right: 3px;
+  cursor: help;
+  color: var(--text-muted);
+  z-index: 5;
+}
+.tooltip-icon:hover + .tooltip-content {
+  display: block;
+}
+.stat-card, .chart-container {
+  position: relative;
+}
+</style>
+</head>
+<body>
+<header>
+<div class="header-content">
+  <h1>
+    <i class="fas fa-chart-line"></i> Dashboard Analytics Enterprise Pro
+  </h1>
+  <div class="header-buttons">
+     <button class="theme-toggle" id="projector-toggle" title="Abrir Modo Projetor" onclick="window.open('modoprojetor.html', '_blank'); return false;">
+<i class="fas fa-tv"></i>
+</button>
+    <button class="theme-toggle" id="theme-toggle">
+      <i class="fas fa-moon"></i>
+    </button>
+  </div>
+</div>
+</header>
+<div class="main-container">
+<div class="content-area">
+<!-- Seção Visão Geral -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-eye"></i> Visão Geral
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="avaliacao-regra fade-in">
+<h3><i class="fas fa-info-circle"></i> Regra de Avaliação</h3>
+<ul>
+<li><span class="otimo">●</span> Ótimo</li>
+<li><span class="bom">●</span> Bom</li>
+<li><span class="medio">●</span> Médio</li>
+<li><span class="ruim">●</span> Ruim</li>
+</ul>
+</div>
+<div class="overview-cards fade-in" id="overview-cards">
+<!-- Cards serão populados dinamicamente via JS -->
+</div>
+</div>
+<!-- Seção Desempenho Financeiro -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-dollar-sign"></i> Desempenho Financeiro
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="financial-parent fade-in">
+<div class="dashboard financial-dashboard">
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-line"></i> Evolução ROI por Categoria
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="roiProfitByCategoryChart" data-chart-key="roiProfitByCategory"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Evolução do ROI médio e lucro por categoria de produto ao longo do tempo, destacando o desempenho financeiro por segmento.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-bar"></i> Faturamento vs Custos vs Lucro
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="financialComparisonChart" data-chart-key="financialComparison"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Comparação entre faturamento, custos e lucro por categoria, ilustrando a eficiência operacional e rentabilidade.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-pie"></i> Distribuição de Custos
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="costDistributionChart" data-chart-key="costDistribution"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Distribuição percentual dos custos entre anúncios, produtos e outros, ajudando a identificar áreas de otimização de despesas.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-line"></i> NRR – Retenção de Receita Líquida
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<div id="nrr-kpi">
+<div class="kpi-value" id="nrr-value">100%</div>
+<div class="kpi-subtitle">Variação no período</div>
+<canvas id="nrr-line-chart" data-chart-key="nrrLine"></canvas>
+</div>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Taxa de retenção de receita líquida, mostrando a variação mensal na receita recorrente e a saúde do negócio a longo prazo.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Seção Comportamento do Cliente RFM por Categoria -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-users"></i> Comportamento do Cliente RFM por Categoria
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="financial-parent fade-in rfm-parent">
+<div class="dashboard rfm-dashboard">
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-th"></i> Mapa de Calor RFM Heatmap ROI vs Vendas
+</div>
+<div class="chart-wrapper">
+<div id="rfmHeatmapChart" class="rfm-heatmap"></div>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Mapa de calor correlacionando ROI e volume de vendas por segmentos RFM, identificando padrões de desempenho e oportunidades.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-bar"></i> Clientes por Categoria RFM
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="clientsByRfmCategoryChart" data-chart-key="clientsByRfmCategory"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Distribuição de clientes por categorias RFM (Recency, Frequency, Monetary), ajudando a segmentar e priorizar ações de marketing.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-pie"></i> Novos vs Recorrentes
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="newVsRecurrentChart" data-chart-key="newVsRecurrent"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Proporção de clientes novos versus recorrentes, avaliando a retenção e aquisição de clientes.</div>
+</div>
+</div>
+<div class="rfm-actions fade-in">
+<h3><i class="fas fa-list"></i> Segmentos RFM e Ações Recomendadas</h3>
+<table class="rfm-table">
+<thead>
+<tr>
+<th>Segmento</th>
+<th>% Clientes</th>
+<th>Ações</th>
+</tr>
+</thead>
+<tbody id="rfm-table-body">
+<!-- Conteúdo dinâmico via JS -->
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Seção Análise de Canais -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-store"></i> Análise de Canais
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="financial-parent fade-in channel-analysis">
+<div class="dashboard">
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-bar"></i> ROI por Canal
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="roiByChannelChart" data-chart-key="roiByChannel"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">ROI médio por canal de vendas, identificando os canais mais rentáveis para alocação de recursos.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-line"></i> Faturamento por Canal ao Longo do Tempo
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="revenueByChannelOverTimeChart" data-chart-key="revenueByChannelOverTime"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Evolução do faturamento por canal ao longo dos meses, revelando tendências e sazonalidades.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-pie"></i> Participação de Vendas por Canal
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="salesShareByChannelChart" data-chart-key="salesShareByChannel"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Participação percentual de cada canal no total de vendas, destacando dependências e diversificação.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Seção Performance de Marketing -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-ad"></i> Performance de Marketing
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="financial-parent fade-in">
+<div class="dashboard marketing-dashboard">
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-bar"></i> ROAS por Campanha/Canal
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="roasByCampaignChannelChart" data-chart-key="roasByCampaignChannel"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">ROAS médio por canal ou campanha, medindo a eficácia dos investimentos em publicidade.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-line"></i> Evolução do CAC
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="cacEvolutionChart" data-chart-key="cacEvolution"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Evolução do custo de aquisição de cliente por categoria ao longo do tempo, indicando eficiência na atração de novos clientes.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-exchange-alt"></i> CAC vs LTV
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="cacVsLtvChart" data-chart-key="cacVsLtv"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Comparação entre CAC e LTV ao longo dos meses, avaliando a sustentabilidade do modelo de aquisição de clientes.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-bar"></i> Anúncios por Plataforma Ads
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="adsByPlatformChart" data-chart-key="adsByPlatform"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Desempenho de anúncios por plataforma (receita gerada), ajudando a otimizar alocação de orçamento em ads.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Seção Tendências e Previsões -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-chart-area section-icon" aria-hidden="true"></i> Tendências e Previsões
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="financial-parent fade-in">
+<div class="dashboard trends-dashboard">
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-line"></i> Previsão de ROI, Vendas e CAC Linhas com Projeção
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="roiSalesCacProjectionChart" data-chart-key="roiSalesCacProjection"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Projeção futura de ROI, vendas e CAC baseada em tendências atuais, auxiliando no planejamento estratégico.</div>
+</div>
+<div class="chart-container fade-in">
+<div class="chart-title">
+<i class="fas fa-chart-area"></i> Crescimento Acumulado LTV e Clientes Área
+</div>
+<div class="chart-selector">
+<select class="chart-type">
+<option value="line">Linha</option>
+<option value="bar">Barra</option>
+<option value="pie">Pizza</option>
+<option value="doughnut">Rosca</option>
+<option value="radar">Radar</option>
+<option value="polarArea">Área Polar</option>
+<option value="bubble">Bolha</option>
+<option value="scatter">Dispersão</option>
+</select>
+<button class="hide-card" title="Ocultar Card"><i class="fas fa-eye-slash"></i></button>
+<button class="export-chart" title="Exportar Gráfico"><i class="fas fa-download"></i></button>
+<button class="expand-chart" title="Expandir Gráfico"><i class="fas fa-expand"></i></button>
+<button class="colors-btn" title="Cores"><i class="fas fa-palette"></i></button>
+<div class="color-palette"></div>
+<button class="reset-colors" title="Resetar Cores"><i class="fas fa-undo"></i></button>
+<label title="Projetor"><input type="checkbox" class="projector-radio"> <i class="fas fa-tv"></i></label>
+</div>
+<div class="chart-wrapper">
+<canvas id="ltvClientsGrowthChart" data-chart-key="ltvClientsGrowth"></canvas>
+</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">Crescimento acumulado de LTV e número de clientes por trimestre, mostrando a evolução da base de clientes e valor gerado.</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Seção Resumo Estatístico -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-chart-bar"></i> Resumo Estatístico
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="stats-cards" id="stats-resumo">
+<!-- Cards serão populados dinamicamente via JS -->
+</div>
+</div>
+<!-- Filtros Avançados -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-filter"></i> Filtro Avançado
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="filters fade-in">
+<div class="filter-row">
+<div class="filter-group">
+<label for="marketplace-filter">Marketplace</label>
+<select id="marketplace-filter" multiple>
+<option value="">Todos</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="category-filter">Categoria</label>
+<select id="category-filter" multiple>
+<option value="">Todas</option>
+</select>
+</div>
+<div class="filter-group">
+<label for="produto-filter">Produto</label>
+<input type="text" id="produto-filter" placeholder="Digite para buscar">
+</div>
+</div>
+<div class="filter-row">
+<div class="filter-group">
+<label>Faturamento (R$)</label>
+<div class="paired-inputs">
+<input type="number" id="faturamento-min" placeholder="Mín">
+<input type="number" id="faturamento-max" placeholder="Máx">
+</div>
+</div>
+<div class="filter-group">
+<label>ROI (%)</label>
+<div class="paired-inputs">
+<input type="number" id="roi-min" placeholder="Mín">
+<input type="number" id="roi-max" placeholder="Máx">
+</div>
+</div>
+</div>
+<div class="filter-row">
+<div class="filter-group">
+<label>ROAS</label>
+<div class="paired-inputs">
+<input type="number" id="roas-min" placeholder="Mín">
+<input type="number" id="roas-max" placeholder="Máx">
+</div>
+</div>
+<div class="filter-group">
+<label>Lucro Líquido (R$)</label>
+<div class="paired-inputs">
+<input type="number" id="lucro-min" placeholder="Mín">
+<input type="number" id="lucro-max" placeholder="Máx">
+</div>
+</div>
+<div class="filter-group">
+<label>CAC (R$)</label>
+<div class="paired-inputs">
+<input type="number" id="cac-min" placeholder="Mín">
+<input type="number" id="cac-max" placeholder="Máx">
+</div>
+</div>
+</div>
+<div class="filter-row">
+<div class="filter-group">
+<label>Tipo de Cliente</label>
+<select id="tipo-cliente-filter">
+<option value="">Todos</option>
+<option value="Novo">Novo</option>
+<option value="Recorrente">Recorrente</option>
+</select>
+</div>
+<div class="filter-group">
+<label>Status Financeiro</label>
+<select id="status-financeiro-filter">
+<option value="">Todos</option>
+<option value="Positivo">Positivo</option>
+<option value="Negativo">Negativo</option>
+</select>
+</div>
+<div class="filter-group">
+<label>Recebíveis (dias)</label>
+<input type="number" id="recebiveis-days" placeholder="Máx 30">
+</div>
+<div class="filter-group">
+<label>Quantidade Vendida</label>
+<div class="paired-inputs">
+<input type="number" id="qtd-min" placeholder="Mín">
+<input type="number" id="qtd-max" placeholder="Máx">
+</div>
+</div>
+</div>
+<div class="filter-row">
+<div class="filter-group full-width">
+<label for="busca-global">Busca Global</label>
+<input type="text" id="busca-global" placeholder="Palavra-chave em qualquer campo">
+</div>
+</div>
+<div class="filter-bottom-row">
+<div class="export-options">
+<button id="export-charts" class="btn-success">
+<i class="fas fa-download"></i> Exportar Gráficos
+</button>
+<button id="export-report" class="btn-success">
+<i class="fas fa-file-export"></i> Exportar Relatório
+</button>
+<span class="record-counter" id="filter-counter">0 registros</span>
+</div>
+<div class="filter-actions">
+<button id="carregar-filtro" class="btn-primary">
+<i class="fas fa-upload"></i> Carregar Filtro Salvo
+</button>
+<button id="salvar-filtro" class="btn-primary">
+<i class="fas fa-save"></i> Salvar Filtro Atual
+</button>
+<button id="apply-filters" class="btn-primary">
+<i class="fas fa-filter"></i> Aplicar Filtros
+</button>
+<button id="reset-filters" class="btn-secondary">
+<i class="fas fa-undo"></i> Limpar Filtros
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Seção Dash -->
+<div class="section-header fade-in">
+<div class="title-container">
+<div class="section-title">
+<i class="fas fa-robot"></i>Dash IA - Analista Inteligente
+</div>
+<div class="status-list">
+<div><i class="fas fa-lightbulb"></i> Insights Automáticos <span class="online">Online</span></div>
+<div><i class="fas fa-robot"></i> Recomendações IA </div>
+<div><i class="fas fa-file-alt"></i> Relatórios Automáticos </div>
+</div>
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="chat-container">
+<div class="chat-messages" id="chat-messages">
+<!-- Messages -->
+</div>
+<div class="chat-input">
+<input type="text" id="chat-input" placeholder="Pergunte sobre os dados... (ex: Qual o ROI médio?)">
+<button id="send-chat" class="btn-primary">Enviar</button>
+<button id="clear-chat" class="btn-secondary">Limpar Chat</button>
+</div>
+</div>
+</div>
+<!-- Seção Carregar Dados -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-upload"></i> Carregar Dados
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="upload-section fade-in">
+<div class="upload-controls">
+<button id="load-file" class="btn-primary">
+<i class="fas fa-file-upload"></i> Carregar Arquivo
+</button>
+<button id="clear-data" class="btn-secondary">
+<i class="fas fa-trash"></i> Limpar Dados
+</button>
+</div>
+<p>Suporte a xlsx, csv e json com estrutura: ID_Produto, SKU, Categoria, Canal, etc. Os dados carregam automaticamente sem necessidade de atualizar o navegador.</p>
+</div>
+</div>
+<!-- Tabela de Dados -->
+<div class="section-header fade-in">
+<div class="section-title">
+<i class="fas fa-table-list"></i> Tabela de Dados
+</div>
+<div class="section-controls">
+</div>
+</div>
+<div class="section-content">
+<div class="data-table-container fade-in">
+<div class="data-table-header">
+<div class="table-search">
+<i class="fas fa-search"></i>
+<input type="text" id="table-search" placeholder="Buscar na tabela...">
+</div>
+<span class="record-counter" id="record-counter">0 registros</span>
+<div class="table-controls">
+<button id="export-pdf" class="btn-secondary"><i class="fas fa-file-pdf"></i> Exportar PDF</button>
+<button id="export-xlsx" class="btn-secondary"><i class="fas fa-file-excel"></i> Exportar XLSX</button>
+</div>
+</div>
+<div class="table-wrapper">
+<table id="data-table">
+<thead>
+<tr id="table-header">
+<!-- Headers dinâmicos via JS -->
+</tr>
+</thead>
+<tbody id="table-body">
+<!-- Dados serão inseridos aqui via JavaScript -->
+</tbody>
+</table>
+</div>
+<div class="pagination" id="pagination">
+<!-- Paginação será inserida aqui via JavaScript -->
+</div>
+<div id="context-menu" class="context-menu">
+<ul>
+<li data-action="hide">Ocultar</li>
+<li data-action="show-all">Exibir Todos</li>
+<li data-action="cut">Recortar</li>
+<li data-action="paste-left">Colar Esquerda</li>
+<li data-action="paste-right">Colar Direita</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div id="chart-modal">
+<div id="expanded-chart-container">
+<button id="close-expand"><i class="fas fa-times"></i> Fechar</button>
+<div id="expanded-chart-wrapper"></div>
+</div>
+</div>
+<!-- Custom Alert Modal -->
+<div id="custom-alert-modal" class="custom-modal">
+<div class="custom-modal-content">
+<div class="custom-modal-title">Essa página diz</div>
+<div class="custom-modal-message" id="custom-alert-message"></div>
+<div class="custom-modal-buttons">
+<button id="custom-alert-ok" class="custom-modal-btn custom-modal-ok">OK</button>
+</div>
+</div>
+</div>
+<!-- Custom Confirm Modal -->
+<div id="custom-confirm-modal" class="custom-modal">
+<div class="custom-modal-content">
+<div class="custom-modal-title">Essa página diz</div>
+<div class="custom-modal-message" id="custom-confirm-message"></div>
+<div class="custom-modal-buttons">
+<button id="custom-confirm-ok" class="custom-modal-btn custom-modal-ok">OK</button>
+<button id="custom-confirm-cancel" class="custom-modal-btn custom-modal-cancel">Cancelar</button>
+</div>
+</div>
+</div>
+<!-- Custom Detail Modal -->
+<div id="custom-detail-modal" class="custom-modal">
+<div class="custom-modal-content" style="width: 600px; padding: 20px; font-size: 1.1rem; line-height: 1.5; text-align: left;">
+<div class="custom-modal-title" id="custom-detail-title">Explicação Detalhada</div>
+<div class="custom-modal-message" id="custom-detail-message"></div>
+<div class="custom-modal-buttons">
+<button id="custom-detail-ok" class="custom-modal-btn custom-modal-ok">Fechar</button>
+</div>
+</div>
+</div>
+<script>
+// Mapa para normalizar nomes de meses (full para abreviações)
+const monthMap = {
+'Janeiro': 'Jan', 'janeiro': 'Jan',
+'Fevereiro': 'Fev', 'fevereiro': 'Fev',
+'Março': 'Mar', 'março': 'Mar',
+'Abril': 'Abr', 'abril': 'Abr',
+'Maio': 'Mai', 'maio': 'Mai',
+'Junho': 'Jun', 'junho': 'Jun',
+'Julho': 'Jul', 'julho': 'Jul',
+'Agosto': 'Ago', 'agosto': 'Ago',
+'Setembro': 'Set', 'setembro': 'Set',
+'Outubro': 'Out', 'outubro': 'Out',
+'Novembro': 'Nov', 'novembro': 'Nov',
+'Dezembro': 'Dez', 'dezembro': 'Dez'
+};
+// Regras de Score
+const scoringRules = {
+faturamentoTotal: { otimo: 1000000, bom: 500000, medio: 100000, ruim: 0, scores: [100, 80, 60, 20] },
+ticketMedio: { otimo: 300, bom: 150, medio: 80, ruim: 0, scores: [100, 80, 60, 20] },
+ltv: { otimo: 600, bom: 300, medio: 150, ruim: 0, scores: [100, 80, 60, 20] },
+roi: { otimo: 120, bom: 80, medio: 20, ruim: 0, scores: [100, 80, 60, 20] },
+roas: { otimo: 6, bom: 4, medio: 2, ruim: 0, scores: [100, 80, 60, 20] },
+ros: { otimo: 30, bom: 15, medio: 5, ruim: 0, scores: [100, 80, 60, 20] },
+cancelamentos: { otimo: 1, bom: 3, medio: 6, ruim: Infinity, scores: [100, 80, 60, 20] },
+churnRate: { otimo: 5, bom: 10, medio: 20, ruim: Infinity, scores: [100, 80, 60, 20] },
+crescimentoMensal: { otimo: 15, bom: 6, medio: 1, ruim: 0, scores: [100, 80, 60, 0] },
+lucroTotal: { otimo: 100000, bom: 50000, medio: 20000, ruim: 0, scores: [100, 80, 60, 20] }
+};
+// Função para calcular score e classe
+function calculateScore(value, ruleKey) {
+const rule = scoringRules[ruleKey];
+const isLowerBetter = ['cancelamentos', 'churnRate'].includes(ruleKey);
+if (isLowerBetter) {
+if (value <= rule.otimo) return { score: rule.scores[0], class: 'otimo' };
+if (value <= rule.bom) return { score: rule.scores[1], class: 'bom' };
+if (value <= rule.medio) return { score: rule.scores[2], class: 'medio' };
+return { score: rule.scores[3], class: 'ruim' };
+} else {
+if (value >= rule.otimo) return { score: rule.scores[0], class: 'otimo' };
+if (value >= rule.bom) return { score: rule.scores[1], class: 'bom' };
+if (value >= rule.medio) return { score: rule.scores[2], class: 'medio' };
+if ((ruleKey === 'crescimentoMensal' && value <= 0)) return { score: rule.scores[3], class: 'ruim' };
+return { score: rule.scores[3], class: 'ruim' };
+}
+}
+// Configuração das métricas para os cards (atualizada com ícones e mudança dinâmica)
+const metricsConfig = [
+{ key: 'faturamentoTotal', label: 'Faturamento Total', icon: 'fas fa-dollar-sign', description: 'Soma total das receitas geradas no período analisado, indicando o volume de vendas.' },
+{ key: 'ticketMedio', label: 'Ticket Médio', icon: 'fas fa-ticket-alt', description: 'Valor médio gasto por transação no período, refletindo o comportamento de compra dos clientes.' },
+{ key: 'ltv', label: 'LTV Médio', icon: 'fas fa-chart-line', description: 'Valor vitalício médio estimado por cliente, projetando a receita futura gerada por cada cliente.' },
+{ key: 'roi', label: 'ROI (%)', icon: 'fas fa-percentage', description: 'Retorno médio sobre o investimento, medindo a eficiência dos gastos em relação ao lucro gerado.' },
+{ key: 'roas', label: 'ROAS', icon: 'fas fa-rocket', description: 'Retorno médio sobre o gasto com anúncios, indicando quantas vezes o investimento em ads é recuperado em receita.' },
+{ key: 'ros', label: 'ROS (%)', icon: 'fas fa-chart-bar', description: 'Retorno sobre vendas, representando a margem de lucro em relação à receita total.' },
+{ key: 'cancelamentos', label: 'Cancelamentos', icon: 'fas fa-times', description: 'Número de cancelamentos no período, impactando a retenção e satisfação dos clientes.' },
+{ key: 'churnRate', label: 'Churn Rate', icon: 'fas fa-exchange-alt', description: 'Taxa de perda de clientes no período, essencial para medir a fidelidade.' },
+{ key: 'crescimentoMensal', label: 'Crescimento Mensal', icon: 'fas fa-arrow-up', description: 'Taxa média de crescimento mensal da receita, indicando o progresso do negócio.' },
+{ key: 'lucroTotal', label: 'Lucro Total', icon: 'fas fa-coins', description: 'Soma total do lucro líquido gerado no período, após dedução de todos os custos.' }
+];
+// Configuração para cards de Resumo Estatístico
+const resumoMetricsConfig = [
+{ key: 'totalRegistros', label: 'Total de Registros', icon: 'fas fa-table', description: 'Número total de entradas de dados no conjunto analisado.' },
+{ key: 'totalClientes', label: 'Total de Clientes', icon: 'fas fa-users', description: 'Número total de clientes únicos identificados nos dados.' },
+{ key: 'mediaPedidosClientes', label: 'Média Pedidos/Clientes', icon: 'fas fa-shopping-cart', description: 'Média de pedidos por cliente, indicando frequência de compra.' },
+{ key: 'totalSKUs', label: 'Total de SKUs', icon: 'fas fa-barcode', description: 'Número total de SKUs únicos, representando a variedade de produtos.' },
+{ key: 'somaQuantidade', label: 'Soma de Quantidade', icon: 'fas fa-plus', description: 'Soma total das quantidades vendidas de todos os itens.' },
+{ key: 'mediaQuantidade', label: 'Média de Quantidade', icon: 'fas fa-chart-line', description: 'Média de quantidade vendida por item ou transação.' },
+{ key: 'segmentosRFM', label: 'Segmentos RFM', icon: 'fas fa-layer-group', description: 'Número de segmentos RFM identificados para análise de comportamento de clientes.' }
+];
+// Variáveis globais para métricas dinâmicas
+let computedMetrics = {};
+let rfmData = { segments: [], newVsRecurrent: [], heatmap: [], rfmHeatmapMatrix: [] };
+let crescimentoMensal = 0;
+let churnRateGlobal = 0;
+// Função para formatar valores (ajustada para mostrar M/k e inteiros conforme imagem)
+function formatValue(value, key) {
+if (value === undefined || value === null) return '';
+if (['faturamentoTotal', 'lucroTotal', 'Receita_Total', 'Lucro_Liquido'].includes(key)) {
+if (Math.abs(value) >= 1000000) {
+return `R$ ${Math.sign(value) === -1 ? '-' : ''}${(Math.abs(value) / 1000000).toFixed(0)}M`;
+} else {
+return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+}
+}
+if (['ticketMedio', 'ltv', 'LTV', 'Preco_Venda', 'CAC'].includes(key)) {
+if (Math.abs(value) >= 1000) {
+return `R$ ${Math.sign(value) === -1 ? '-' : ''}${(Math.abs(value) / 1000).toFixed(0)}k`;
+} else {
+return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+}
+}
+if (['roi', 'ros', 'ROI_', 'crescimentoMensal', 'churnRate'].includes(key)) {
+return `${Math.round(value)}%`;
+}
+if (['roas', 'ROAS'].includes(key)) {
+return `${value.toFixed(1)}x`;
+}
+if (['cancelamentos', 'Vendas_Qtd'].includes(key)) {
+return value.toFixed(0);
+}
+if (typeof value === 'number') {
+return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+return value;
+}
+// Função para obter cor por segmento RFM
+function getColorForSegment(name) {
+const colors = {
+'Campeões': 'rgba(16, 185, 129, 0.8)',
+'Potencial Leal': 'rgba(59, 130, 246, 0.8)',
+'Leal': 'rgba(139, 92, 246, 0.8)',
+'Em Risco': 'rgba(245, 158, 11, 0.8)',
+'Perdidos': 'rgba(239, 68, 68, 0.8)',
+'Hibernando': 'rgba(148, 163, 184, 0.8)'
+};
+return colors[name] || 'rgba(139, 92, 246, 0.8)';
+}
+// Função para obter ação por segmento RFM
+function getActionForSegment(name) {
+const actions = {
+'Campeões': 'Upsell personalizado (ROI alto)',
+'Potencial Leal': 'Desenvolver relacionamento e fidelizar',
+'Leal': 'Programa fidelidade',
+'Em Risco': 'Reativação via email/SMS',
+'Perdidos': 'Campanha de reativação agressiva',
+'Hibernando': 'Ofertas personalizadas para reengajar'
+};
+return actions[name] || '';
+}
+// Função para calcular quintil RFM
+function getQuintile(sortedAsc, val, higherBetter, n) {
+if (n === 0) return 3;
+if (n <= 5) {
+return higherBetter ? (val >= sortedAsc[Math.floor((n - 1) / 2)] ? 5 : 1) : (val <= sortedAsc[Math.floor((n - 1) / 2)] ? 5 : 1);
+}
+if (higherBetter) {
+if (val >= sortedAsc[Math.floor(n * 0.8)]) return 5;
+if (val >= sortedAsc[Math.floor(n * 0.6)]) return 4;
+if (val >= sortedAsc[Math.floor(n * 0.4)]) return 3;
+if (val >= sortedAsc[Math.floor(n * 0.2)]) return 2;
+return 1;
+} else {
+if (val <= sortedAsc[Math.floor(n * 0.2)]) return 5;
+if (val <= sortedAsc[Math.floor(n * 0.4)]) return 4;
+if (val <= sortedAsc[Math.floor(n * 0.6)]) return 3;
+if (val <= sortedAsc[Math.floor(n * 0.8)]) return 2;
+return 1;
+}
+}
+// Função para obter segmento RFM
+function getSegment(r, f, m) {
+if (r >= 4 && f >= 4 && m >= 4) return 'Campeões';
+if (r >= 3 && f >= 4 && m >= 4) return 'Potencial Leal';
+if (r >= 4 && f >= 3 && m >= 3) return 'Leal';
+if (r >= 3 && f <= 2 && m >= 3) return 'Em Risco';
+if (r <= 2 && f <= 2 && m <= 2) return 'Perdidos';
+if (r <= 2 && f >= 3 && m <= 2) return 'Hibernando';
+return 'Hibernando';
+}
+// PRNG determinístico para amostra fixa (seed=42)
+let prngSeed = 42;
+function seededRandom() {
+prngSeed = (prngSeed * 9301 + 49297) % 233280;
+return prngSeed / 233280;
+}
+// Função para calcular RFM (modificada para incluir matriz do heatmap ROI vs Vendas)
+function computeRFM(data) {
+const hasCustomers = data.some(d => d.Customer_ID && d.Customer_ID !== '');
+let customerData = data;
+if (!hasCustomers) {
+const numCust = Math.max(10, Math.min(100, Math.floor(data.length / 5)));
+const simCustomers = Array.from({length: numCust}, (_, i) => `SIM-CUST-${i.toString().padStart(3, '0')}`);
+ // Atribuição determinística: ciclo baseado em seededRandom
+const oldRandom = Math.random;
+Math.random = seededRandom;
+customerData = data.map(d => ({ ...d, Customer_ID: simCustomers[Math.floor(Math.random() * numCust)] }));
+Math.random = oldRandom; // Restore
+}
+const customerMetrics = {};
+customerData.forEach(item => {
+const cust = item.Customer_ID;
+if (!customerMetrics[cust]) {
+customerMetrics[cust] = { recency: 12, frequency: 0, monetary: 0, lastMonth: 0 };
+}
+const monthNum = months.indexOf(item.Mes) + 1;
+customerMetrics[cust].frequency += 1;
+customerMetrics[cust].monetary += item.Receita_Total;
+if (monthNum > customerMetrics[cust].lastMonth) {
+customerMetrics[cust].lastMonth = monthNum;
+}
+});
+const customers = Object.values(customerMetrics);
+const n = customers.length;
+if (n === 0) {
+return { segments: [], newVsRecurrent: [], heatmap: [], rfmHeatmapMatrix: [], n: 0, averageFrequency: 0 };
+}
+// Corrigir recency: assumindo mês atual como 12, recency = 13 - lastMonth
+customers.forEach(cust => {
+cust.recency = 13 - cust.lastMonth;
+});
+const recencies = customers.map(c => c.recency);
+const frequencies = customers.map(c => c.frequency);
+const monetaries = customers.map(c => c.monetary);
+const sortedRec = [...recencies].sort((a, b) => a - b);
+const sortedFreq = [...frequencies].sort((a, b) => a - b);
+const sortedMon = [...monetaries].sort((a, b) => a - b);
+customers.forEach(cust => {
+cust.rScore = getQuintile(sortedRec, cust.recency, false, n);
+cust.fScore = getQuintile(sortedFreq, cust.frequency, true, n);
+cust.mScore = getQuintile(sortedMon, cust.monetary, true, n);
+cust.segment = getSegment(cust.rScore, cust.fScore, cust.mScore);
+});
+const userOrder = ['Campeões', 'Potencial Leal', 'Leal', 'Em Risco', 'Perdidos', 'Hibernando'];
+const segmentCounts = userOrder.reduce((acc, seg) => { acc[seg] = 0; return acc; }, {});
+customers.forEach(c => {
+if (userOrder.includes(c.segment)) {
+segmentCounts[c.segment]++;
+} else {
+segmentCounts['Hibernando']++;
+}
+});
+const segments = userOrder.map(name => ({
+name,
+value: n > 0 ? ((segmentCounts[name] / n) * 100).toFixed(1) : '0.0',
+color: getColorForSegment(name)
+}));
+const recurrentCount = customers.filter(c => c.frequency > 1).length;
+const newCount = n - recurrentCount;
+const newVsRecurrent = [
+{ label: 'Novos', value: (newCount / n * 100).toFixed(1), color: 'rgba(239, 68, 68, 0.8)' },
+{ label: 'Recorrentes', value: (recurrentCount / n * 100).toFixed(1), color: 'rgba(59, 130, 246, 0.8)' }
+];
+const bubbleHeatmap = customers.map(cust => {
+const custItems = customerData.filter(d => d.Customer_ID === cust.Customer_ID);
+const avgROI = custItems.length > 0 ? custItems.reduce((s, it) => s + it.ROI_, 0) / custItems.length : 0;
+return { x: cust.monetary / 1000, y: avgROI, r: Math.max(5, cust.frequency * 3) };
+});
+// Novo: Calcular matriz 3x3 para heatmap ROI vs Vendas (Monetary)
+const rois = customers.map(c => {
+const custItems = customerData.filter(d => d.Customer_ID === c.Customer_ID);
+return custItems.length > 0 ? custItems.reduce((s, it) => s + it.ROI_, 0) / custItems.length : 0;
+});
+const sales = customers.map(c => c.monetary / 1000); // em k R$
+const sortedRois = [...rois].sort((a, b) => a - b);
+const sortedSales = [...sales].sort((a, b) => a - b);
+const matrix = Array(3).fill().map(() => Array(3).fill(0)); // [roiLevel][salesLevel] = count
+customers.forEach((cust, idx) => {
+const roi = rois[idx];
+const sale = sales[idx];
+const roiLevel = getTernaryLevel(roi, sortedRois, true); // high better
+const salesLevel = getTernaryLevel(sale, sortedSales, true); // high better
+matrix[2 - roiLevel][2 - salesLevel]++; // Invert roi for row (high at top)
+});
+const total = customers.length;
+const rfmHeatmapMatrix = matrix.map(row => row.map(val => ((val / total) * 100).toFixed(1)));
+const averageFrequency = n > 0 ? customers.reduce((sum, c) => sum + c.frequency, 0) / n : 0;
+return { segments, newVsRecurrent, heatmap: bubbleHeatmap, rfmHeatmapMatrix, n, averageFrequency };
+}
+// Função auxiliar para nível ternário (low=0, med=1, high=2)
+function getTernaryLevel(val, sorted, higherBetter) {
+const n = sorted.length;
+if (n === 0) return 1;
+const third = Math.floor(n / 3);
+const twoThird = Math.floor(2 * n / 3);
+if (higherBetter) {
+if (val >= sorted[twoThird]) return 2;
+if (val >= sorted[third]) return 1;
+return 0;
+} else {
+if (val <= sorted[third]) return 2;
+if (val <= sorted[twoThird]) return 1;
+return 0;
+}
+}
+// Função para calcular métricas dinâmicas - Modificada para retornar valores
+function computeAllMetrics(data) {
+const monthlyRevenue = months.reduce((acc, m) => { acc[m] = 0; return acc; }, {});
+data.forEach(item => {
+if (item.Mes && monthlyRevenue[item.Mes] !== undefined) {
+monthlyRevenue[item.Mes] += item.Receita_Total || 0;
+}
+});
+const activeMonths = months.filter(m => monthlyRevenue[m] > 0);
+let totalGrowth = 0;
+let growthCount = 0;
+for (let i = 1; i < activeMonths.length; i++) {
+const prevRev = monthlyRevenue[activeMonths[i - 1]];
+const currRev = monthlyRevenue[activeMonths[i]];
+if (prevRev > 0) {
+totalGrowth += ((currRev - prevRev) / prevRev) * 100;
+growthCount++;
+}
+}
+const growth = growthCount > 0 ? totalGrowth / growthCount : 0;
+const rfm = computeRFM(data);
+const churn = rfm.newVsRecurrent.length > 0 ? 100 - parseFloat(rfm.newVsRecurrent[1].value) : 0;
+const cancel = Math.floor((data.length / 10) * (churn / 100));
+const uniqueClientes = rfm.n || 0;
+const totalSKUs = [...new Set(data.map(d => d.SKU).filter(sku => sku))].length;
+const somaQuantidade = data.reduce((sum, d) => sum + (d.Vendas_Qtd || 0), 0);
+const mediaQuantidade = data.length > 0 ? somaQuantidade / data.length : 0;
+const mediaPedidosClientes = rfm.averageFrequency || 0;
+const metrics = {
+faturamentoTotal: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0),
+ticketMedio: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0) / Math.max(1, data.reduce((sum, item) => sum + (item.Vendas_Qtd || 0), 0)),
+ltv: data.length > 0 ? data.reduce((sum, item) => sum + (item.LTV || 0), 0) / data.length : 0,
+roi: data.length > 0 ? data.reduce((sum, item) => sum + (item.ROI_ || 0), 0) / data.length : 0,
+roas: data.length > 0 ? data.reduce((sum, item) => sum + (item.ROAS || 0), 0) / data.length : 0,
+ros: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0) > 0 ? (data.reduce((sum, item) => sum + (item.Lucro_Liquido || 0), 0) / data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0)) * 100 : 0,
+cancelamentos: cancel,
+churnRate: churn,
+crescimentoMensal: growth,
+lucroTotal: data.reduce((sum, item) => sum + (item.Lucro_Liquido || 0), 0),
+totalRegistros: data.length,
+totalClientes: uniqueClientes,
+mediaPedidosClientes: mediaPedidosClientes,
+totalSKUs: totalSKUs,
+somaQuantidade: somaQuantidade,
+mediaQuantidade: mediaQuantidade,
+segmentosRFM: rfm.segments.length
+};
+return { metrics, rfm, growth, churn };
+}
+// Função para renderizar os stat-cards dinamicamente - Modificada para adicionar Score: X/100
+function renderOverviewCards() {
+const container = document.getElementById('overview-cards');
+container.innerHTML = '';
+const hasData = Object.keys(computedMetrics).length > 0 && currentData.length > 0;
+const change = `+${crescimentoMensal.toFixed(1)}%`;
+const changeClass = crescimentoMensal >= 0 ? 'positive' : 'negative';
+metricsConfig.forEach(config => {
+const value = computedMetrics[config.key] || 0;
+let score = 0;
+let scoreClass = 'neutral';
+if (hasData) {
+const result = calculateScore(value, config.key);
+score = result.score;
+scoreClass = result.class;
+}
+const formattedValue = formatValue(value, config.key);
+const card = document.createElement('div');
+card.className = `stat-card ${scoreClass}`;
+card.dataset.key = config.key;
+card.innerHTML = `
+<div class="stat-icon ${scoreClass}">
+<i class="${config.icon}"></i>
+</div>
+<div class="stat-label">${config.label}</div>
+<div class="stat-value ${scoreClass}">${formattedValue}</div>
+<div class="stat-change ${changeClass}">${change}</div>
+<div class="progress-container">
+<div class="progress-fill ${scoreClass}" style="width: ${score}%"></div>
+</div>
+<div class="score-text">Score: ${score}/100</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">${config.description}</div>
+`;
+container.appendChild(card);
+});
+}
+// Função para renderizar cards de Resumo Estatístico - Modificada para usar sempre os dados filtrados
+function renderResumoCards() {
+const { metrics } = computeAllMetrics(currentData);
+const container = document.getElementById('stats-resumo');
+if (!container) return;
+container.innerHTML = '';
+const hasData = Object.keys(metrics).length > 0 && currentData.length > 0;
+resumoMetricsConfig.forEach(config => {
+const value = metrics[config.key] || 0;
+let formattedValue;
+if (['totalRegistros', 'totalClientes', 'totalSKUs', 'somaQuantidade'].includes(config.key)) {
+formattedValue = value.toLocaleString();
+} else if (config.key === 'segmentosRFM') {
+formattedValue = `${value} segmentos`;
+} else {
+formattedValue = value.toFixed(1);
+}
+const card = document.createElement('div');
+card.className = 'stat-card neutral';
+card.dataset.key = config.key;
+card.innerHTML = `
+<div class="stat-icon neutral">
+<i class="${config.icon}"></i>
+</div>
+<div class="stat-label">${config.label}</div>
+<div class="stat-value neutral">${formattedValue}</div>
+<div class="tooltip-icon"><i class="fas fa-question-circle"></i></div>
+<div class="tooltip-content">${config.description}</div>
+`;
+container.appendChild(card);
+});
+}
+// Dados de exemplo baseados na imagem anexada (usados para base determinística)
+const rawData = [
+{ category: 'Automotivo', roi: 12, profit: 15000 },
+{ category: 'Beleza e Cosméticos', roi: 8, profit: 8000 },
+{ category: 'Casa e Cozinha', roi: 15, profit: 20000 },
+{ category: 'Eletrônicos', roi: 10, profit: 12000 },
+{ category: 'Esporte', roi: 18, profit: 25000 },
+{ category: 'Informática', roi: 14, profit: 18000 },
+{ category: 'Moda', roi: 9, profit: 9000 },
+{ category: 'Pet Shop', roi: 16, profit: 22000 },
+{ category: 'Brinquedos', roi: 11, profit: 14000 }
+];
+// Expandir para dados de tabela completos (determinístico com PRNG)
+function generateSampleData(count) {
+const categories = ["Automotivo", "Beleza e Cosméticos", "Casa e Cozinha", "Eletrônicos", "Esporte", "Informática", "Moda", "Pet Shop", "Brinquedos"];
+const channels = ["B2W", "Magalu", "Mag", "Mercado Livre", "Carrefour", "Amazon", "Shopee", "Casas Bahia", "Americanas"];
+const adOrigins = ["Shopee Ads", "Amazon Ads", "TikTok Ads", "Meta Ads", "Google Ads"];
+const monthsList = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const numCustomers = 100;
+const customers = Array.from({length: numCustomers}, (_, i) => `CUST-${(i + 1).toString().padStart(3, '0')}`);
+const data = [];
+const categoryMap = {};
+rawData.forEach(item => {
+categoryMap[item.category] = item;
+});
+// Salvar random original
+const oldRandom = Math.random;
+Math.random = seededRandom;
+for (let i = 1; i <= count; i++) {
+const category = categories[Math.floor(Math.random() * categories.length)];
+const baseRoi = categoryMap[category] ? categoryMap[category].roi : 10;
+const price = Math.floor(Math.random() * 2500) + 100;
+const salesQty = Math.floor(Math.random() * 400) + 50;
+const revenue = price * salesQty;
+const desiredRoi = baseRoi * 10 + (Math.random() - 0.5) * 20;
+const totalCost = revenue / (1 + desiredRoi / 100);
+const profit = revenue - totalCost;
+const adSpend = Math.floor(Math.random() * 20000) + 5000;
+const operationalPerUnit = Math.floor(Math.random() * 150) + 30;
+const totalOperational = operationalPerUnit * salesQty;
+const productCostTotal = Math.max(0, totalCost - adSpend - totalOperational);
+const channel = channels[Math.floor(Math.random() * channels.length)];
+const origin = adOrigins[Math.floor(Math.random() * adOrigins.length)];
+const month = monthsList[Math.floor(Math.random() * monthsList.length)];
+const roas = adSpend > 0 ? revenue / adSpend : 0;
+const cac = salesQty > 0 ? adSpend / salesQty : 0;
+const ltv = price * 3;
+const ticketMedio = salesQty > 0 ? revenue / salesQty : 0;
+const investimentoTotal = adSpend + productCostTotal + totalOperational;
+// Atribuição deterministica de cliente: ciclo baseado em i
+const customerIdx = (i % numCustomers);
+const customerId = customers[customerIdx];
+data.push({
+ID_Produto: `PROD-${i.toString().padStart(4, '0')}`,
+SKU: `SKU-${i.toString().padStart(4, '0')}`,
+Categoria: category,
+Canal: channel,
+Origem_Ads: origin,
+Mes: month,
+Customer_ID: customerId,
+Custo_Produto: productCostTotal,
+Preco_Venda: price,
+Gasto_Anuncio: adSpend,
+Vendas_Qtd: salesQty,
+Receita_Total: revenue,
+Custo_Total: totalCost,
+Investimento_Total: investimentoTotal,
+Lucro_Liquido: profit,
+ROI_: desiredRoi,
+ROAS: roas,
+Ticket_Medio: ticketMedio,
+CAC: cac,
+LTV: ltv
+});
+}
+// Compute computed fields
+const freqMap = data.reduce((acc, d) => {
+acc[d.Customer_ID] = (acc[d.Customer_ID] || 0) + 1;
+return acc;
+}, {});
+data.forEach(d => {
+d.Tipo_Cliente = freqMap[d.Customer_ID] > 1 ? 'Recorrente' : 'Novo';
+d.Status_Financeiro = (d.Lucro_Liquido || 0) >= 0 ? 'Positivo' : 'Negativo';
+d.Recebiveis_Dias = Math.floor(Math.random() * 60) + 1;
+});
+// Restore random
+Math.random = oldRandom;
+return data;
+}
+// Inicializar sampleData com base no localStorage para persistir limpeza (determinístico) - CORRIGIDO
+let sampleData = (localStorage.getItem('dataCleared') === 'true') ? [] :
+(localStorage.getItem('uploadedData') ? JSON.parse(localStorage.getItem('uploadedData')) : generateSampleData(500));
+const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const backgroundColors = [
+'rgba(59, 130, 246, 0.8)',
+'rgba(99, 102, 241, 0.8)',
+'rgba(16, 185, 129, 0.8)',
+'rgba(245, 158, 11, 0.8)',
+'rgba(239, 68, 68, 0.8)',
+'rgba(139, 92, 246, 0.8)',
+'rgba(34, 197, 94, 0.8)',
+'rgba(236, 72, 153, 0.8)'
+];
+// Estado da aplicação
+let currentData = [...sampleData];
+let filteredData = [...sampleData];
+let currentPage = 1;
+let itemsPerPage = 25;
+let charts = {};
+let defaultColors = {};
+let sortConfig = { key: null, direction: 'asc' };
+let columnOrder = sampleData.length > 0 ? ['ID_Produto', 'SKU', 'Categoria', 'Canal', 'Origem_Ads', 'Mes', 'Customer_ID', 'Custo_Produto', 'Preco_Venda', 'Gasto_Anuncio', 'Vendas_Qtd', 'Receita_Total', 'Custo_Total', 'Investimento_Total', 'Lucro_Liquido', 'ROI_', 'ROAS', 'Ticket_Medio', 'CAC', 'LTV', 'Tipo_Cliente', 'Status_Financeiro', 'Recebiveis_Dias'] : [];
+let hiddenColumns = new Set();
+let cutColumn = null;
+let selectedCharts = JSON.parse(localStorage.getItem('selectedCharts')) || [];
+// Função global para atualizar contador de registros
+function updateRecordCounter() {
+document.getElementById('record-counter').textContent = `${filteredData.length} registros`;
+document.getElementById('filter-counter').textContent = `${currentData.length} registros`;
+}
+// Função para alternar visibilidade da tabela
+function toggleTableVisibility() {
+const container = document.querySelector('.data-table-container');
+container.style.display = filteredData.length > 0 ? 'block' : 'none';
+}
+// Inicialização
+document.addEventListener('DOMContentLoaded', function() {
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+initializeFilters();
+updateRFMTable();
+renderOverviewCards();
+renderResumoCards();
+updateDashboard();
+renderTable();
+setupEventListeners();
+setupThemeToggle();
+setupTableFeatures();
+updateRecordCounter();
+toggleTableVisibility();
+setupSectionToggles();
+initChartSelectors();
+setupDashChat();
+console.log('Dashboard inicializado com dados determinísticos. Carregue arquivo para usar dados reais.');
+// Restore scroll position after rendering
+const pos = localStorage.getItem('scrollPos');
+if (pos) {
+  setTimeout(() => {
+    window.scrollTo(0, parseInt(pos));
+    localStorage.removeItem('scrollPos');
+  }, 0);
+}
+document.querySelectorAll('.projector-radio').forEach(radio => {
+const container = radio.closest('.chart-container');
+const canvas = container.querySelector('[data-chart-key]');
+if (!canvas) return;
+const key = canvas.dataset.chartKey;
+radio.addEventListener('change', () => handleProjectorChange(key, radio));
+});
+restoreProjectorSelections();
+});
+// Preserve scroll position on unload
+window.addEventListener('beforeunload', () => {
+localStorage.setItem('scrollPos', window.scrollY);
+});
+// Função para configurar Dash chat
+function setupDashChat() {
+const chatMessages = document.getElementById('chat-messages');
+const chatInput = document.getElementById('chat-input');
+const sendBtn = document.getElementById('send-chat');
+const clearBtn = document.getElementById('clear-chat');
+function addMessage(text, isUser = false) {
+const div = document.createElement('div');
+div.classList.add('message', isUser ? 'user' : 'ai');
+div.textContent = text;
+chatMessages.appendChild(div);
+chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+async function handleQuery(query) {
+addMessage('Analisando...', false); // Placeholder while waiting
+const systemPrompt = `Você é Dash IA Chat, uma IA de alto nível especialista em análise de dados. Você faz mapeamento dinâmico e automático de auto-detecção de todos os dados da ferramenta, tabela, colunas e cabeçalhos. Forneça soluções para melhorar as vendas e problemas encontrados. Responda em português.`;
+const dataSummary = getDataSummary(); // Função para resumir dados
+const userMessage = `Dados atuais (resumo): ${dataSummary}\n\nPergunta do usuário: ${query}`;
+try {
+const response = await fetch('https://api.x.ai/v1/chat/completions', {
+method: 'POST',
+headers: {
+'Content-Type': 'application/json',
+'Authorization': 'Bearer xai-26xIpww7FjDSsnn1NCyZl2mDFvSyNwQo3AyPtPqeOi5jj6YHPUjKWUc8ISE31dVOdHVqnGahS7tsccu'
+},
+body: JSON.stringify({
+messages: [
+{ role: 'system', content: systemPrompt },
+{ role: 'user', content: userMessage }
+],
+model: 'grok-4-latest',
+stream: false,
+temperature: 0
+})
+});
+const data = await response.json();
+const aiResponse = data.choices[0].message.content;
+addMessage(aiResponse);
+} catch (error) {
+console.error('Erro na API:', error);
+addMessage('Desculpe, ocorreu um erro ao processar sua consulta.');
+}
+}
+function getDataSummary() {
+if (currentData.length === 0) return 'Nenhum dado disponível.';
+const headers = Object.keys(currentData[0]);
+const sampleRows = JSON.stringify(currentData.slice(0, 5)); // 5 amostras
+const keyMetrics = JSON.stringify(computedMetrics);
+return `Colunas: ${headers.join(', ')}\nMétricas chave: ${keyMetrics}\nAmostra de dados: ${sampleRows}`;
+}
+sendBtn.addEventListener('click', () => {
+const query = chatInput.value.trim();
+if (!query) return;
+addMessage(query, true);
+handleQuery(query);
+chatInput.value = '';
+});
+chatInput.addEventListener('keypress', (e) => {
+if (e.key === 'Enter') {
+sendBtn.click();
+}
+});
+clearBtn.addEventListener('click', () => {
+chatMessages.innerHTML = '';
+addMessage('Chat limpo. Pergunte algo!', false);
+});
+// Initial message
+addMessage('Dash: Olá! Sou o Dash IA Chat, especialista em análise de dados. Pergunte sobre os dados, problemas ou sugestões para melhorar vendas.');
+}
+// Função para configurar toggles nas seções
+function setupSectionToggles() {
+document.querySelectorAll('.section-header').forEach(header => {
+const controls = header.querySelector('.section-controls');
+const toggleBtn = document.createElement('button');
+toggleBtn.classList.add('toggle-section');
+toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+controls.appendChild(toggleBtn);
+const content = header.nextElementSibling;
+toggleBtn.addEventListener('click', () => {
+if (content.style.display === 'none') {
+content.style.display = 'block';
+toggleBtn.innerHTML = '<i class="fas fa-chevron-down"></i>';
+} else {
+content.style.display = 'none';
+toggleBtn.innerHTML = '<i class="fas fa-chevron-up"></i>';
+}
+});
+});
+}
+// Função para configurar drag and drop das colunas
+function setupColumnDrag() {
+const headerRow = document.getElementById('table-header');
+let draggedCol = null;
+headerRow.querySelectorAll('th').forEach((th, index) => {
+th.draggable = true;
+th.dataset.index = index;
+th.addEventListener('dragstart', (e) => {
+draggedCol = th;
+e.dataTransfer.effectAllowed = 'move';
+});
+th.addEventListener('dragover', (e) => {
+e.preventDefault();
+e.dataTransfer.dropEffect = 'move';
+th.classList.add('drag-over');
+});
+th.addEventListener('dragleave', (e) => {
+if (!th.contains(e.relatedTarget)) {
+th.classList.remove('drag-over');
+}
+});
+th.addEventListener('drop', (e) => {
+e.preventDefault();
+if (draggedCol && draggedCol !== th) {
+const draggedIndex = parseInt(draggedCol.dataset.index);
+const dropIndex = parseInt(th.dataset.index);
+columnOrder.splice(dropIndex, 0, columnOrder.splice(draggedIndex, 1)[0]);
+renderTable();
+}
+headerRow.querySelectorAll('th').forEach(t => t.classList.remove('drag-over'));
+draggedCol = null;
+});
+});
+}
+// Função para configurar features da tabela
+function setupTableFeatures() {
+const table = document.getElementById('data-table');
+const headerRow = document.getElementById('table-header');
+const searchInput = document.getElementById('table-search');
+const contextMenu = document.getElementById('context-menu');
+let currentTargetKey;
+// Search
+searchInput.addEventListener('input', (e) => {
+const query = e.target.value.toLowerCase();
+filteredData = currentData.filter(item =>
+Object.values(item).some(val =>
+String(val).toLowerCase().includes(query)
+)
+);
+currentPage = 1;
+renderTable();
+updateRecordCounter();
+toggleTableVisibility();
+});
+// Sorting com transição suave
+headerRow.addEventListener('click', (e) => {
+if (e.target.tagName === 'TH' && e.target.dataset.key) {
+const key = e.target.dataset.key;
+if (sortConfig.key === key) {
+sortConfig.direction = sortConfig.direction === 'asc' ? 'desc' : 'asc';
+} else {
+sortConfig.key = key;
+sortConfig.direction = 'asc';
+}
+// Adicionar classe de transição para suavizar
+const tbody = document.getElementById('table-body');
+tbody.classList.add('sorting');
+setTimeout(() => {
+filteredData.sort((a, b) => {
+let aVal = a[key];
+let bVal = b[key];
+// Converter para números se possível para ordenação numérica
+if (!isNaN(aVal) && !isNaN(bVal)) {
+aVal = parseFloat(aVal);
+bVal = parseFloat(bVal);
+} else {
+aVal = String(aVal).toLowerCase();
+bVal = String(bVal).toLowerCase();
+}
+if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+return 0;
+});
+renderTable();
+tbody.classList.remove('sorting');
+}, 150); // Pequeno delay para transição
+}
+});
+// Context Menu posicionado abaixo do header
+headerRow.addEventListener('contextmenu', (e) => {
+if (e.target.tagName === 'TH') {
+e.preventDefault();
+currentTargetKey = e.target.dataset.key;
+const rect = e.target.getBoundingClientRect();
+contextMenu.style.display = 'block';
+contextMenu.style.left = (rect.left + window.scrollX) + 'px';
+contextMenu.style.top = (rect.bottom + window.scrollY) + 'px';
+// Ajustar se ultrapassar viewport
+const menuRect = contextMenu.getBoundingClientRect();
+if (menuRect.right > window.innerWidth) {
+contextMenu.style.left = (window.innerWidth - menuRect.width - 10) + 'px';
+}
+if (menuRect.bottom > window.innerHeight) {
+contextMenu.style.top = (rect.top + window.scrollY - menuRect.height) + 'px';
+}
+}
+});
+document.addEventListener('click', () => {
+contextMenu.style.display = 'none';
+});
+contextMenu.querySelectorAll('li').forEach(li => {
+li.addEventListener('click', (e) => {
+const action = e.target.dataset.action;
+const key = currentTargetKey;
+switch (action) {
+case 'hide':
+hiddenColumns.add(key);
+break;
+case 'show-all':
+hiddenColumns.clear();
+if (cutColumn) {
+columnOrder.splice(cutColumn.originalIndex, 0, cutColumn.key);
+cutColumn = null;
+}
+break;
+case 'cut':
+if (columnOrder.includes(key)) {
+cutColumn = { key: key, originalIndex: columnOrder.indexOf(key) };
+columnOrder = columnOrder.filter(k => k !== key);
+}
+break;
+case 'paste-left':
+case 'paste-right':
+if (cutColumn && columnOrder.includes(key) && cutColumn.key !== key) {
+const idx = columnOrder.indexOf(key);
+const insertIdx = action === 'paste-right' ? idx + 1 : idx;
+columnOrder.splice(insertIdx, 0, cutColumn.key);
+cutColumn = null;
+}
+break;
+}
+renderTable();
+contextMenu.style.display = 'none';
+});
+});
+// Exports
+document.getElementById('export-pdf').addEventListener('click', exportTableToPDF);
+document.getElementById('export-xlsx').addEventListener('click', exportTableToXLSX);
+}
+// Adicionar CSS para transição de sorting
+const style = document.createElement('style');
+style.textContent = `
+tbody.sorting tr {
+opacity: 0.5;
+transform: translateY(10px);
+transition: opacity 0.2s ease, transform 0.2s ease;
+}
+tbody:not(.sorting) tr {
+opacity: 1;
+transform: translateY(0);
+transition: opacity 0.2s ease, transform 0.2s ease;
+}
+`;
+document.head.appendChild(style);
+// Export to PDF
+function exportTableToPDF() {
+const { jsPDF } = window.jspdf;
+const doc = new jsPDF();
+const headers = columnOrder.filter(col => !hiddenColumns.has(col)).map(col => col.replace(/_/g, ' '));
+let y = 20;
+doc.setFontSize(12);
+doc.text('Tabela de Dados', 20, y);
+y += 10;
+doc.setFontSize(8);
+const headerRow = doc.splitTextToSize(headers.join(' | '), 170);
+doc.text(headerRow, 20, y);
+y += 10;
+filteredData.slice(0, 50).forEach(row => {
+const rowData = columnOrder.filter(col => !hiddenColumns.has(col)).map(col => formatValue(row[col], col));
+const rowText = doc.splitTextToSize(rowData.join(' | '), 170);
+doc.text(rowText, 20, y);
+y += 5;
+if (y > 280) {
+doc.addPage();
+y = 20;
+}
+});
+doc.save('tabela_dados.pdf');
+}
+// Export to XLSX
+function exportTableToXLSX() {
+const wb = XLSX.utils.book_new();
+const headers = [columnOrder.filter(col => !hiddenColumns.has(col))];
+const data = filteredData.map(row => columnOrder.filter(col => !hiddenColumns.has(col)).map(col => row[col]));
+const ws_data = [...headers, ...data];
+const ws = XLSX.utils.aoa_to_sheet(ws_data);
+XLSX.utils.book_append_sheet(wb, ws, 'Tabela de Dados');
+XLSX.writeFile(wb, 'tabela_dados.xlsx');
+}
+// Função para carregar arquivo
+function loadFileClick() {
+const input = document.createElement('input');
+input.type = 'file';
+input.accept = '.xlsx,.csv,.json';
+input.onchange = (e) => {
+const file = e.target.files[0];
+if (file) {
+loadFile(file);
+}
+};
+input.click();
+}
+function loadFile(file) {
+const reader = new FileReader();
+reader.onload = (e) => {
+try {
+let rawData;
+if (file.name.endsWith('.csv')) {
+let csvString = e.target.result;
+csvString = csvString.replace(/;/g, ',');
+const wb = XLSX.read(csvString, { type: 'string' });
+const wsname = wb.SheetNames[0];
+const ws = wb.Sheets[wsname];
+rawData = XLSX.utils.sheet_to_json(ws, { header: 1 });
+} else if (file.name.endsWith('.json')) {
+rawData = JSON.parse(e.target.result);
+} else {
+const wb = XLSX.read(e.target.result, { type: 'array' });
+const wsname = wb.SheetNames[0];
+const ws = wb.Sheets[wsname];
+rawData = XLSX.utils.sheet_to_json(ws, { header: 1 });
+}
+if (!rawData || !Array.isArray(rawData) || rawData.length === 0) {
+throw new Error('Arquivo inválido ou sem dados.');
+}
+let data;
+if (rawData[0] && Array.isArray(rawData[0])) {
+const headers = rawData[0].map(h => String(h).trim().replace(/\s+/g, '_'));
+data = rawData.slice(1).map(row => {
+const obj = {};
+headers.forEach((header, idx) => {
+obj[header] = row[idx] !== undefined ? row[idx] : '';
+});
+return obj;
+}).filter(obj => Object.values(obj).some(val => val !== '' && val !== null && val !== undefined));
+} else {
+data = rawData.filter(obj => Object.values(obj).some(val => val !== '' && val !== null && val !== undefined));
+}
+if (data.length === 0) {
+throw new Error('Nenhum dado válido encontrado no arquivo.');
+}
+// Processar com normalização de meses e fallback determinístico
+let processedData = [];
+data.forEach((rowObj, idx) => {
+let mes = rowObj.Mes;
+if (mes !== undefined && mes !== null && mes !== '') {
+const trimmed = String(mes).trim();
+mes = monthMap[trimmed] || trimmed;
+} else {
+mes = months[idx % 12];
+}
+const precoVenda = parseFloat(rowObj.Preco_Venda || rowObj['Preço_Venda'] || rowObj['Preco Venda']) || 0;
+const vendasQtd = parseInt(rowObj.Vendas_Qtd || rowObj['Vendas Qtd']) || 0;
+const receitaTotal = parseFloat(rowObj.Receita_Total || rowObj['Receita Total'] || (precoVenda * vendasQtd)) || (precoVenda * vendasQtd);
+const custoTotal = parseFloat(rowObj.Custo_Total || rowObj['Custo Total']) || 0;
+const lucroLiquido = parseFloat(rowObj.Lucro_Liquido || rowObj['Lucro Líquido'] || (receitaTotal - custoTotal)) || (receitaTotal - custoTotal);
+const roi = parseFloat(rowObj.ROI_ || rowObj['ROI %'] || rowObj.ROI || (custoTotal > 0 ? (lucroLiquido / custoTotal) * 100 : 0)) || (custoTotal > 0 ? (lucroLiquido / custoTotal) * 100 : 0);
+const gastoAnuncio = parseFloat(rowObj.Gasto_Anuncio || rowObj['Gasto Anúncio'] || rowObj['Gasto_Anuncio']) || 0;
+const roas = parseFloat(rowObj.ROAS || (gastoAnuncio > 0 ? receitaTotal / gastoAnuncio : 0)) || (gastoAnuncio > 0 ? receitaTotal / gastoAnuncio : 0);
+const cac = parseFloat(rowObj.CAC || (vendasQtd > 0 ? gastoAnuncio / vendasQtd : 0)) || (vendasQtd > 0 ? gastoAnuncio / vendasQtd : 0);
+const ltv = parseFloat(rowObj.LTV || (precoVenda * 3)) || (precoVenda * 3);
+const ticketMedio = vendasQtd > 0 ? receitaTotal / vendasQtd : 0;
+const investimentoTotal = (parseFloat(rowObj.Investimento_Total || 0) || gastoAnuncio + parseFloat(rowObj.Custo_Produto || 0) + parseFloat(rowObj.Outros_Custos || 0));
+const newRow = {
+ID_Produto: rowObj.ID_Produto || rowObj['ID Produto'] || `PROD-${idx.toString().padStart(4, '0')}`,
+SKU: rowObj.SKU || `SKU-${idx.toString().padStart(4, '0')}`,
+Categoria: rowObj.Categoria || rowObj['Categoria'],
+Canal: rowObj.Canal || rowObj['Canal'],
+Origem_Ads: rowObj.Origem_Ads || rowObj['Origem Ads'] || rowObj['Origem_Ads'],
+Mes: mes,
+Customer_ID: rowObj.Customer_ID || '',
+Custo_Produto: parseFloat(rowObj.Custo_Produto || rowObj['Custo Produto']) || 0,
+Preco_Venda: precoVenda,
+Gasto_Anuncio: gastoAnuncio,
+Vendas_Qtd: vendasQtd,
+Receita_Total: receitaTotal,
+Custo_Total: custoTotal,
+Investimento_Total: investimentoTotal,
+Lucro_Liquido: lucroLiquido,
+ROI_: roi,
+ROAS: roas,
+Ticket_Medio: ticketMedio,
+CAC: cac,
+LTV: ltv,
+...rowObj // Preserva outros campos para headers dinâmicos
+};
+processedData.push(newRow);
+});
+// Compute computed fields
+const freqMap = processedData.reduce((acc, d) => {
+if (d.Customer_ID) acc[d.Customer_ID] = (acc[d.Customer_ID] || 0) + 1;
+return acc;
+}, {});
+processedData.forEach(d => {
+if (d.Customer_ID) {
+d.Tipo_Cliente = freqMap[d.Customer_ID] > 1 ? 'Recorrente' : 'Novo';
+}
+d.Status_Financeiro = (d.Lucro_Liquido || 0) >= 0 ? 'Positivo' : 'Negativo';
+d.Recebiveis_Dias = d.Recebiveis_Dias || Math.floor(Math.random() * 60) + 1;
+});
+currentData = processedData.filter(item => (item.Receita_Total || 0) > 0);
+sampleData = [...currentData];
+// CORREÇÃO: Persistir dados no localStorage
+localStorage.setItem('uploadedData', JSON.stringify(currentData));
+localStorage.setItem('dataCleared', 'false');
+columnOrder = ['ID_Produto', 'SKU', 'Categoria', 'Canal', 'Origem_Ads', 'Mes', 'Customer_ID', 'Custo_Produto', 'Preco_Venda', 'Gasto_Anuncio', 'Vendas_Qtd', 'Receita_Total', 'Custo_Total', 'Investimento_Total', 'Lucro_Liquido', 'ROI_', 'ROAS', 'Ticket_Medio', 'CAC', 'LTV', 'Tipo_Cliente', 'Status_Financeiro', 'Recebiveis_Dias'].filter(key => Object.keys(currentData[0] || {}).includes(key));
+cutColumn = null;
+filteredData = [...currentData];
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+initializeFilters();
+updateDashboard();
+renderTable();
+updateRecordCounter();
+toggleTableVisibility();
+console.log(`Dados reais carregados: ${currentData.length} registros. Amostra substituída.`);
+showAlert(`Dados carregados com sucesso! ${currentData.length} registros processados. Cards e gráficos atualizados automaticamente.`);
+} catch (error) {
+console.error('Erro ao processar arquivo:', error);
+showAlert(`Erro ao carregar o arquivo: ${error.message}. Verifique se o formato é .xlsx, .csv ou .json válido e tente novamente.`);
+}
+};
+reader.onerror = () => {
+showAlert('Erro ao ler o arquivo. Tente novamente.');
+};
+if (file.name.endsWith('.csv') || file.name.endsWith('.json')) {
+reader.readAsText(file, 'utf-8');
+} else {
+reader.readAsArrayBuffer(file);
+}
+}
+// Função para limpar dados - CORRIGIDO: Remove uploadedData
+function clearData() {
+showConfirm('Isso limpará todos os dados do dashboard. Isso removerá permanentemente os dados carregados e limpará o cache. Deseja continuar?', (confirmed) => {
+if (confirmed) {
+document.getElementById('marketplace-filter').value = '';
+document.getElementById('category-filter').value = '';
+document.getElementById('produto-filter').value = '';
+document.getElementById('faturamento-min').value = '';
+document.getElementById('faturamento-max').value = '';
+document.getElementById('roi-min').value = '';
+document.getElementById('roi-max').value = '';
+document.getElementById('roas-min').value = '';
+document.getElementById('roas-max').value = '';
+document.getElementById('lucro-min').value = '';
+document.getElementById('lucro-max').value = '';
+document.getElementById('cac-min').value = '';
+document.getElementById('cac-max').value = '';
+document.getElementById('tipo-cliente-filter').value = '';
+document.getElementById('status-financeiro-filter').value = '';
+document.getElementById('recebiveis-days').value = '';
+document.getElementById('qtd-min').value = '';
+document.getElementById('qtd-max').value = '';
+document.getElementById('busca-global').value = '';
+currentData = [];
+sampleData = [];
+// CORREÇÃO: Remover dados persistidos
+localStorage.removeItem('uploadedData');
+localStorage.setItem('dataCleared', 'true');
+filteredData = [];
+columnOrder = [];
+hiddenColumns.clear();
+cutColumn = null;
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+initializeFilters();
+updateDashboard();
+renderTable();
+updateRFMTable();
+currentPage = 1;
+updateRecordCounter();
+toggleTableVisibility();
+console.log('Dados limpos. Voltando a amostra determinística na próxima carga.');
+showAlert('Dados limpos com sucesso!');
+}
+});
+}
+// Função para atualizar tabela RFM
+function updateRFMTable() {
+const tbody = document.getElementById('rfm-table-body');
+tbody.innerHTML = '';
+rfmData.segments.forEach(seg => {
+const row = document.createElement('tr');
+row.innerHTML = `
+<td>${seg.name}</td>
+<td>${seg.value}%</td>
+<td>${getActionForSegment(seg.name)}</td>
+`;
+tbody.appendChild(row);
+});
+}
+// Renderizar gráfico RFM
+function renderRFMCharts() {
+renderRFMHeatmapChart();
+renderClientsByRfmCategoryChart();
+renderNewVsRecurrentChart();
+}
+// Nova função para renderizar o mapa de calor como tabela 3x3
+function renderRFMHeatmapChart() {
+const container = document.getElementById('rfmHeatmapChart');
+if (!container) return;
+const matrix = rfmData.rfmHeatmapMatrix;
+if (matrix.length === 0) {
+container.innerHTML = '<p style="text-align: center; color: var(--text-muted);"></p>';
+return;
+}
+const roiLevels = ['Baixo', 'Médio', 'Alto'];
+const salesLevels = ['Baixo', 'Médio', 'Alto'];
+let html = `
+<table class="rfm-heatmap-table">
+<thead>
+<tr>
+<th></th>
+${salesLevels.map(level => `<th>${level}</th>`).join('')}
+</tr>
+</thead>
+<tbody>
+`;
+matrix.forEach((row, roiIdx) => {
+html += `
+<tr>
+<th>${roiLevels[2 - roiIdx]}</th>
+${row.map((val, salesIdx) => {
+const cellClass = val > 33 ? 'cell-high' : val > 16 ? 'cell-med' : 'cell-low'; // Thresholds aproximados para % de clientes
+return `<td class="${cellClass}"><span class="cell-value">${val}%</span></td>`;
+}).join('')}
+</tr>
+`;
+});
+html += `
+</tbody>
+</table>
+<div class="rfm-heatmap-labels">
+${salesLevels.map(level => `<div class="rfm-heatmap-label">${level} Vendas</div>`).join('')}
+</div>
+`;
+container.innerHTML = html;
+}
+function renderClientsByRfmCategoryChart() {
+const ctx = document.getElementById('clientsByRfmCategoryChart').getContext('2d');
+const labels = rfmData.segments.map(s => s.name);
+const data = rfmData.segments.map(s => parseFloat(s.value));
+const colors = rfmData.segments.map(s => s.color);
+if (charts.clientsByRfmCategory) {
+charts.clientsByRfmCategory.destroy();
+}
+charts.clientsByRfmCategory = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: labels,
+datasets: [{
+data: data,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 2
+}]
+},
+options: {
+indexAxis: 'y',
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: {
+display: true,
+position: 'top'
+}
+},
+scales: {
+x: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+y: {
+ticks: { color: '#94a3b8' },
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['clientsByRfmCategory'] = JSON.parse(JSON.stringify(charts.clientsByRfmCategory.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'clientsByRfmCategory');
+}
+function renderNewVsRecurrentChart() {
+const ctx = document.getElementById('newVsRecurrentChart').getContext('2d');
+if (charts.newVsRecurrent) {
+charts.newVsRecurrent.destroy();
+}
+const labels = rfmData.newVsRecurrent.map(d => d.label);
+const data = rfmData.newVsRecurrent.map(d => parseFloat(d.value));
+const colors = rfmData.newVsRecurrent.map(d => d.color);
+charts.newVsRecurrent = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: labels,
+datasets: [{
+data: data,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 2
+}]
+},
+options: {
+indexAxis: 'y',
+responsive: true,
+maintainAspectRatio: false,
+plugins: {
+legend: {
+display: true,
+position: 'top'
+}
+},
+scales: {
+x: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+y: {
+ticks: { color: '#94a3b8' },
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['newVsRecurrent'] = JSON.parse(JSON.stringify(charts.newVsRecurrent.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'newVsRecurrent');
+}
+// Renderizar gráfico de Análise de Canais
+function renderChannelAnalysisCharts() {
+renderROIByChannelChart();
+renderRevenueByChannelOverTimeChart();
+renderSalesShareByChannelChart();
+}
+function renderROIByChannelChart() {
+const ctx = document.getElementById('roiByChannelChart').getContext('2d');
+if (charts.roiByChannel) {
+charts.roiByChannel.destroy();
+}
+const channelData = {};
+currentData.forEach(item => {
+const ch = item.Canal || '';
+if (!channelData[ch]) {
+channelData[ch] = { sumROI: 0, count: 0 };
+}
+channelData[ch].sumROI += item.ROI_ || 0;
+channelData[ch].count++;
+});
+const channels = Object.keys(channelData).sort();
+const avgROIs = channels.map(ch => channelData[ch].count > 0 ? channelData[ch].sumROI / channelData[ch].count : 0);
+const colors = backgroundColors.slice(0, channels.length);
+charts.roiByChannel = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: channels,
+datasets: [{
+label: 'ROI (%)',
+data: avgROIs,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 1
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+x: {
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: { display: false }
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['roiByChannel'] = JSON.parse(JSON.stringify(charts.roiByChannel.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'roiByChannel');
+}
+function renderRevenueByChannelOverTimeChart() {
+const ctx = document.getElementById('revenueByChannelOverTimeChart').getContext('2d');
+if (charts.revenueByChannelOverTime) {
+charts.revenueByChannelOverTime.destroy();
+}
+const channelMonthRevenue = {};
+currentData.forEach(item => {
+const ch = item.Canal || '';
+const m = item.Mes || '';
+if (!channelMonthRevenue[ch]) {
+channelMonthRevenue[ch] = {};
+}
+if (!channelMonthRevenue[ch][m]) {
+channelMonthRevenue[ch][m] = 0;
+}
+channelMonthRevenue[ch][m] += (item.Receita_Total || 0) / 1000;
+});
+const channels = Object.keys(channelMonthRevenue).sort();
+const datasets = channels.map((ch, index) => {
+const data = months.map(m => channelMonthRevenue[ch][m] || 0);
+const color = backgroundColors[index % backgroundColors.length];
+return {
+label: ch,
+data: data,
+borderColor: color.replace('0.8', '1'),
+backgroundColor: color.replace('0.8', '0.1'),
+tension: 0.1,
+fill: true,
+borderWidth: 2,
+stack: 'Stack 0'
+};
+});
+charts.revenueByChannelOverTime = new Chart(ctx, {
+type: 'line',
+data: {
+labels: months,
+datasets: datasets
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+stacked: true,
+ticks: {
+callback: function(value) {
+return value + 'k R$';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+x: {
+ticks: { color: '#94a3b8' },
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+labels: {
+color: '#94a3b8'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['revenueByChannelOverTime'] = JSON.parse(JSON.stringify(charts.revenueByChannelOverTime.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'revenueByChannelOverTime');
+}
+function renderSalesShareByChannelChart() {
+const ctx = document.getElementById('salesShareByChannelChart').getContext('2d');
+if (charts.salesShareByChannel) {
+charts.salesShareByChannel.destroy();
+}
+const channelRevenue = {};
+currentData.forEach(item => {
+const ch = item.Canal || '';
+if (!channelRevenue[ch]) {
+channelRevenue[ch] = 0;
+}
+channelRevenue[ch] += item.Receita_Total || 0;
+});
+const channels = Object.keys(channelRevenue).sort();
+const data = channels.map(ch => channelRevenue[ch]);
+const colors = backgroundColors.slice(0, channels.length);
+charts.salesShareByChannel = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: channels,
+datasets: [{
+data: data,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 2
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toLocaleString('pt-BR');
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+x: {
+ticks: { color: '#94a3b8' },
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+display: false
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['salesShareByChannel'] = JSON.parse(JSON.stringify(charts.salesShareByChannel.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'salesShareByChannel');
+}
+// Renderizar gráfico de Performance de Marketing
+function renderMarketingPerformanceCharts() {
+renderROASByCampaignChannelChart();
+renderCACEvolutionChart();
+renderCACVsLTVChart();
+renderAdsByPlatformChart();
+}
+function renderROASByCampaignChannelChart() {
+const ctx = document.getElementById('roasByCampaignChannelChart').getContext('2d');
+if (charts.roasByCampaignChannel) {
+charts.roasByCampaignChannel.destroy();
+}
+const channelData = {};
+currentData.forEach(item => {
+const ch = item.Canal || '';
+if (!channelData[ch]) {
+channelData[ch] = { totalRevenue: 0, totalAdSpend: 0 };
+}
+channelData[ch].totalRevenue += item.Receita_Total || 0;
+channelData[ch].totalAdSpend += item.Gasto_Anuncio || 0;
+});
+const channels = Object.keys(channelData).sort();
+const roasValues = channels.map(ch => channelData[ch].totalAdSpend > 0 ? channelData[ch].totalRevenue / channelData[ch].totalAdSpend : 0);
+const colors = backgroundColors.slice(0, channels.length);
+charts.roasByCampaignChannel = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: channels,
+datasets: [{
+label: 'ROAS (x)',
+data: roasValues,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 1
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+},
+x: {
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+}
+},
+plugins: {
+legend: { display: false }
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['roasByCampaignChannel'] = JSON.parse(JSON.stringify(charts.roasByCampaignChannel.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'roasByCampaignChannel');
+}
+function renderCACEvolutionChart() {
+const ctx = document.getElementById('cacEvolutionChart').getContext('2d');
+if (charts.cacEvolution) {
+charts.cacEvolution.destroy();
+}
+const categoryMonthCAC = {};
+const categoryVolume = {};
+currentData.forEach(item => {
+const cat = item.Categoria || '';
+if (!categoryVolume[cat]) {
+categoryVolume[cat] = 0;
+}
+categoryVolume[cat] += item.Vendas_Qtd || 0;
+});
+const sortedCategories = Object.keys(categoryVolume).sort((a, b) => categoryVolume[b] - categoryVolume[a]).slice(0, 3);
+currentData.forEach(item => {
+const cat = item.Categoria || '';
+if (!sortedCategories.includes(cat)) return;
+const m = item.Mes || '';
+if (!categoryMonthCAC[cat]) {
+categoryMonthCAC[cat] = {};
+}
+if (!categoryMonthCAC[cat][m]) {
+categoryMonthCAC[cat][m] = { totalAdSpend: 0, totalQty: 0 };
+}
+categoryMonthCAC[cat][m].totalAdSpend += item.Gasto_Anuncio || 0;
+categoryMonthCAC[cat][m].totalQty += item.Vendas_Qtd || 0;
+});
+const datasets = sortedCategories.map((cat, index) => {
+const data = months.map(m => {
+const monthData = categoryMonthCAC[cat][m];
+return monthData && monthData.totalQty > 0 ? monthData.totalAdSpend / monthData.totalQty : 0;
+});
+const color = backgroundColors[index % backgroundColors.length];
+return {
+label: cat,
+data: data,
+borderColor: color.replace('0.8', '1'),
+backgroundColor: color.replace('0.8', '0.1'),
+tension: 0.1,
+fill: false,
+borderWidth: 2
+};
+});
+charts.cacEvolution = new Chart(ctx, {
+type: 'line',
+data: {
+labels: months,
+datasets: datasets
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toFixed(0);
+},
+color: '#94a3b8'
+},
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+},
+x: {
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+}
+},
+plugins: {
+legend: {
+labels: { color: '#94a3b8' }
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['cacEvolution'] = JSON.parse(JSON.stringify(charts.cacEvolution.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'cacEvolution');
+}
+function renderCACVsLTVChart() {
+const ctx = document.getElementById('cacVsLtvChart').getContext('2d');
+if (charts.cacVsLtv) {
+charts.cacVsLtv.destroy();
+}
+const monthCAC = {};
+const monthLTV = {};
+currentData.forEach(item => {
+const m = item.Mes || '';
+if (!monthCAC[m]) {
+monthCAC[m] = { totalCAC: 0, count: 0 };
+}
+if (!monthLTV[m]) {
+monthLTV[m] = { totalLTV: 0, count: 0 };
+}
+monthCAC[m].totalCAC += item.CAC || 0;
+monthCAC[m].count++;
+monthLTV[m].totalLTV += item.LTV || 0;
+monthLTV[m].count++;
+});
+const monthsWithData = months.filter(m => monthCAC[m] || monthLTV[m]);
+const cacData = monthsWithData.map(m => {
+const data = monthCAC[m];
+return data && data.count > 0 ? data.totalCAC / data.count : 0;
+});
+const ltvData = monthsWithData.map(m => {
+const data = monthLTV[m];
+return data && data.count > 0 ? data.totalLTV / data.count : 0;
+});
+charts.cacVsLtv = new Chart(ctx, {
+type: 'line',
+data: {
+labels: monthsWithData,
+datasets: [
+{
+label: 'CAC (R$)',
+data: cacData,
+borderColor: 'rgba(245, 158, 11, 1)',
+backgroundColor: 'rgba(245, 158, 11, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+},
+{
+label: 'LTV (R$)',
+data: ltvData,
+borderColor: 'rgba(16, 185, 129, 1)',
+backgroundColor: 'rgba(16, 185, 129, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+},
+x: {
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+}
+},
+plugins: {
+legend: { labels: { color: '#94a3b8' } }
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['cacVsLtv'] = JSON.parse(JSON.stringify(charts.cacVsLtv.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'cacVsLtv');
+}
+function renderAdsByPlatformChart() {
+const ctx = document.getElementById('adsByPlatformChart').getContext('2d');
+if (charts.adsByPlatform) {
+charts.adsByPlatform.destroy();
+}
+const platformData = {};
+currentData.forEach(item => {
+const plat = item.Origem_Ads || '';
+if (!platformData[plat]) {
+platformData[plat] = 0;
+}
+platformData[plat] += item.Receita_Total || 0;
+});
+const platforms = Object.keys(platformData).sort();
+const revenues = platforms.map(plat => platformData[plat]);
+const colors = backgroundColors.slice(0, platforms.length);
+charts.adsByPlatform = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: platforms,
+datasets: [{
+label: 'Desempenho (R$ Receita)',
+data: revenues,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 1
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+indexAxis: 'y',
+scales: {
+x: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toLocaleString('pt-BR');
+},
+color: '#94a3b8'
+},
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+},
+y: {
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+}
+},
+plugins: {
+legend: { display: false }
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['adsByPlatform'] = JSON.parse(JSON.stringify(charts.adsByPlatform.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'adsByPlatform');
+}
+// Renderizar gráfico de Tendências e Previsões
+function renderTrendsCharts() {
+renderROISalesCacProjectionChart();
+renderLTVClientsGrowthChart();
+}
+function renderROISalesCacProjectionChart() {
+const ctx = document.getElementById('roiSalesCacProjectionChart').getContext('2d');
+if (charts.roiSalesCacProjection) {
+charts.roiSalesCacProjection.destroy();
+}
+const avgROI = computedMetrics.roi || 0;
+const totalSales = currentData.reduce((sum, item) => sum + (item.Vendas_Qtd || 0), 0);
+const avgCAC = computedMetrics.roi > 0 ? avgROI : 0; // Fallback
+const growthRate = crescimentoMensal / 100;
+const labels = ['Atual', 'Proj +1M', 'Proj +2M'];
+const roiData = [avgROI, avgROI * (1 + growthRate), avgROI * (1 + 2 * growthRate)];
+const salesData = [totalSales, totalSales * (1 + growthRate), totalSales * (1 + 2 * growthRate)];
+const cacData = [avgCAC, avgCAC * (1 - growthRate * 0.5), avgCAC * (1 - growthRate)]; // CAC diminui
+charts.roiSalesCacProjection = new Chart(ctx, {
+type: 'line',
+data: {
+labels: labels,
+datasets: [
+{
+label: 'ROI (%)',
+data: roiData,
+borderColor: '#3b82f6',
+backgroundColor: 'rgba(59, 130, 246, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+},
+{
+label: 'CAC (R$)',
+data: cacData,
+borderColor: '#f59e0b',
+backgroundColor: 'rgba(245, 158, 11, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+},
+{
+label: 'Vendas (Qtd)',
+data: salesData,
+borderColor: '#10b981',
+backgroundColor: 'rgba(16, 185, 129, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y1'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+type: 'linear',
+display: true,
+position: 'left',
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+y1: {
+type: 'linear',
+display: true,
+position: 'right',
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+drawOnChartArea: false
+}
+},
+x: {
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+labels: {
+color: '#94a3b8'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['roiSalesCacProjection'] = JSON.parse(JSON.stringify(charts.roiSalesCacProjection.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'roiSalesCacProjection');
+}
+function renderLTVClientsGrowthChart() {
+const ctx = document.getElementById('ltvClientsGrowthChart').getContext('2d');
+if (charts.ltvClientsGrowth) {
+charts.ltvClientsGrowth.destroy();
+}
+const quarterMap = { 'Jan': 'Q1', 'Fev': 'Q1', 'Mar': 'Q1', 'Abr': 'Q2', 'Mai': 'Q2', 'Jun': 'Q2', 'Jul': 'Q3', 'Ago': 'Q3', 'Set': 'Q3', 'Out': 'Q4', 'Nov': 'Q4', 'Dez': 'Q4' };
+const quarterData = {};
+currentData.forEach(item => {
+const q = quarterMap[item.Mes] || 'Q4';
+if (!quarterData[q]) {
+quarterData[q] = { totalLTV: 0, totalClients: 0 };
+}
+quarterData[q].totalLTV += ((item.LTV || 0) * (item.Vendas_Qtd || 0));
+quarterData[q].totalClients += (item.Vendas_Qtd || 0);
+});
+const quarters = ['Q1', 'Q2', 'Q3', 'Q4'].filter(q => quarterData[q]);
+const ltvCumul = quarters.reduce((acc, q, i) => {
+acc.push((acc[i - 1] || 0) + (quarterData[q]?.totalLTV || 0));
+return acc;
+}, []);
+const clientsCumul = quarters.reduce((acc, q, i) => {
+acc.push((acc[i - 1] || 0) + (quarterData[q]?.totalClients || 0));
+return acc;
+}, []);
+charts.ltvClientsGrowth = new Chart(ctx, {
+data: {
+labels: quarters,
+datasets: [
+{
+label: 'LTV Acumulado (R$)',
+data: ltvCumul,
+type: 'line',
+borderColor: '#3b82f6',
+backgroundColor: 'rgba(59, 130, 246, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+},
+{
+label: 'Clientes Acumulados',
+data: clientsCumul,
+type: 'line',
+borderColor: '#10b981',
+backgroundColor: 'rgba(16, 185, 129, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y1'
+},
+{
+label: 'Área LTV',
+data: ltvCumul,
+type: 'line',
+borderColor: 'transparent',
+backgroundColor: 'rgba(59, 130, 246, 0.2)',
+fill: '+1',
+yAxisID: 'y'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+type: 'linear',
+display: true,
+position: 'left',
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toLocaleString('pt-BR');
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+y1: {
+type: 'linear',
+display: true,
+position: 'right',
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+drawOnChartArea: false
+}
+},
+x: {
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+labels: {
+color: '#94a3b8'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['ltvClientsGrowth'] = JSON.parse(JSON.stringify(charts.ltvClientsGrowth.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'ltvClientsGrowth');
+}
+// Render NRR KPI com gráfico de linha - Grid já presente, ajustado para visibilidade padrão
+function renderNRRChart() {
+const ctx = document.getElementById('nrr-line-chart').getContext('2d');
+if (charts.nrrLine) {
+charts.nrrLine.destroy();
+}
+const monthlyRevenue = months.reduce((acc, m) => { acc[m] = 0; return acc; }, {});
+currentData.forEach(item => {
+if (item.Mes && monthlyRevenue[item.Mes] !== undefined) {
+monthlyRevenue[item.Mes] += item.Receita_Total || 0;
+}
+});
+const activeMonths = months.filter(m => monthlyRevenue[m] > 0).slice(-6);
+if (activeMonths.length === 0) {
+document.getElementById('nrr-value').textContent = '0%';
+ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+return;
+}
+const nrrData = activeMonths.map((m, i) => {
+if (i === 0) return 100;
+const prevM = activeMonths[i - 1];
+const prevR = monthlyRevenue[prevM];
+const currR = monthlyRevenue[m];
+return prevR > 0 ? (currR / prevR) * 100 : 100;
+});
+const nrrLabels = activeMonths;
+const nrrValue = nrrData.length > 0 ? Math.round(nrrData[nrrData.length - 1]) : 0;
+document.getElementById('nrr-value').textContent = `${nrrValue}%`;
+charts.nrrLine = new Chart(ctx, {
+type: 'line',
+data: {
+labels: nrrLabels,
+datasets: [{
+data: nrrData,
+borderColor: 'var(--accent-success)',
+backgroundColor: 'rgba(16, 185, 129, 0.1)',
+tension: 0.3,
+borderWidth: 4,
+fill: true,
+pointRadius: 6,
+pointBackgroundColor: 'var(--accent-success)',
+pointBorderColor: '#ffffff',
+pointBorderWidth: 3,
+pointHoverRadius: 8,
+pointHoverBackgroundColor: 'var(--accent-success)',
+pointHoverBorderColor: '#ffffff',
+pointHoverBorderWidth: 3
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+min: Math.min(...nrrData) - 10 || 90,
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: 'rgba(255, 255, 255, 0.7)',
+font: {
+size: 13,
+weight: '500'
+}
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)',
+drawBorder: false
+}
+},
+x: {
+ticks: {
+color: 'rgba(255, 255, 255, 0.7)',
+font: {
+size: 13,
+weight: '500'
+}
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: { legend: { display: false } },
+elements: {
+point: {
+radius: 6,
+hoverRadius: 8
+},
+line: {
+borderCapStyle: 'round',
+borderJoinStyle: 'round'
+}
+},
+interaction: {
+intersect: false,
+mode: 'index'
+},
+animation: {
+duration: 2000,
+easing: 'easeInOutQuart'
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['nrrLine'] = JSON.parse(JSON.stringify(charts.nrrLine.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'nrrLine');
+}
+// Renderizar gráfico de Distribuição de Custos como bar para grids
+function renderCostDistributionChart() {
+const ctx = document.getElementById('costDistributionChart').getContext('2d');
+const totalAdSpend = currentData.reduce((sum, item) => sum + (item.Gasto_Anuncio || 0), 0);
+const totalProductCost = currentData.reduce((sum, item) => sum + (item.Custo_Produto || 0), 0);
+const totalOther = currentData.reduce((sum, item) => sum + (item.Outros_Custos || 0), 0);
+const labels = ['Gasto Anúncio', 'Custo Produto', 'Outros Custos'];
+const data = [totalAdSpend, totalProductCost, totalOther].filter(d => d > 0);
+const colors = [
+'rgba(99, 102, 241, 0.8)',
+'rgba(16, 185, 129, 0.8)',
+'rgba(59, 130, 246, 0.8)'
+].slice(0, data.length);
+if (charts.costDistribution) {
+charts.costDistribution.destroy();
+}
+if (data.length === 0) {
+charts.costDistribution = new Chart(ctx, { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false } });
+return;
+}
+charts.costDistribution = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: labels.slice(0, data.length),
+datasets: [{
+data: data,
+backgroundColor: colors,
+borderColor: colors.map(c => c.replace('0.8', '1')),
+borderWidth: 2
+}]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+indexAxis: 'y',
+scales: {
+x: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toLocaleString('pt-BR');
+},
+color: '#94a3b8'
+},
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+},
+y: {
+ticks: { color: '#94a3b8' },
+grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+}
+},
+plugins: {
+legend: {
+display: false
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['costDistribution'] = JSON.parse(JSON.stringify(charts.costDistribution.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'costDistribution');
+}
+// Configurar toggle de tema
+function setupThemeToggle() {
+const themeToggle = document.getElementById('theme-toggle');
+const icon = themeToggle.querySelector('i');
+const savedTheme = localStorage.getItem('theme') || 'dark';
+const isLight = savedTheme === 'light';
+if (isLight) {
+document.body.classList.add('light-theme');
+icon.classList.replace('fa-moon', 'fa-sun');
+}
+themeToggle.addEventListener('click', function() {
+document.body.classList.toggle('light-theme');
+const isNowLight = document.body.classList.contains('light-theme');
+if (isNowLight) {
+icon.classList.replace('fa-moon', 'fa-sun');
+} else {
+icon.classList.replace('fa-sun', 'fa-moon');
+}
+localStorage.setItem('theme', isNowLight ? 'light' : 'dark');
+themeToggle.style.transform = 'rotate(360deg)';
+setTimeout(() => {
+themeToggle.style.transform = 'rotate(0deg)';
+}, 300);
+updateDashboard();
+});
+}
+// Inicializar filtros
+function initializeFilters() {
+const marketplaces = [...new Set(currentData.map(item => item.Canal || ''))].filter(Boolean);
+const categories = [...new Set(currentData.map(item => item.Categoria || ''))].filter(Boolean);
+populateSelect('marketplace-filter', marketplaces, 'Todos');
+populateSelect('category-filter', categories, 'Todas');
+}
+function populateSelect(selectId, options, defaultText) {
+const select = document.getElementById(selectId);
+select.innerHTML = `<option value="">${defaultText || ''}</option>`;
+options.forEach(option => {
+const optionElement = document.createElement('option');
+optionElement.value = option;
+optionElement.textContent = option;
+select.appendChild(optionElement);
+});
+}
+// Salvar filtro
+function saveFilter() {
+const filterValues = {};
+['marketplace-filter', 'category-filter', 'produto-filter', 'faturamento-min', 'faturamento-max', 'roi-min', 'roi-max', 'roas-min', 'roas-max', 'lucro-min', 'lucro-max', 'cac-min', 'cac-max', 'tipo-cliente-filter', 'status-financeiro-filter', 'recebiveis-days', 'qtd-min', 'qtd-max', 'busca-global'].forEach(id => {
+const el = document.getElementById(id);
+if (el) {
+if (el.multiple) {
+filterValues[id] = Array.from(el.selectedOptions).map(opt => opt.value);
+} else {
+filterValues[id] = el.value;
+}
+}
+});
+localStorage.setItem('savedFilter', JSON.stringify(filterValues));
+showAlert('Filtro salvo com sucesso!');
+}
+// Carregar filtro
+function loadFilter() {
+const savedFilter = localStorage.getItem('savedFilter');
+if (!savedFilter) {
+showAlert('Nenhum filtro salvo encontrado.');
+return;
+}
+const values = JSON.parse(savedFilter);
+Object.keys(values).forEach(id => {
+const el = document.getElementById(id);
+if (el) {
+if (el.multiple) {
+Array.from(el.options).forEach(opt => {
+opt.selected = values[id].includes(opt.value);
+});
+} else {
+el.value = values[id];
+}
+}
+});
+showAlert('Filtro carregado! Aplique para usar.');
+}
+// Atualizar dashboard
+function updateDashboard() {
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+renderCharts();
+renderNRRChart();
+renderChannelAnalysisCharts();
+renderMarketingPerformanceCharts();
+renderTrendsCharts();
+renderRFMCharts();
+renderOverviewCards();
+renderResumoCards();
+updateRFMTable();
+}
+// Renderizar gráfico com cores enterprise
+function renderCharts() {
+renderROIProfitByCategoryChart();
+renderFinancialComparisonChart();
+renderCostDistributionChart();
+}
+function renderROIProfitByCategoryChart() {
+const ctx = document.getElementById('roiProfitByCategoryChart').getContext('2d');
+const categoryData = {};
+currentData.forEach(item => {
+const cat = item.Categoria || '';
+if (!categoryData[cat]) {
+categoryData[cat] = { rois: [], profits: 0 };
+}
+categoryData[cat].rois.push(item.ROI_ || 0);
+categoryData[cat].profits += item.Lucro_Liquido || 0;
+});
+const categories = Object.keys(categoryData).sort();
+const avgROIs = categories.map(cat => categoryData[cat].rois.reduce((sum, roi) => sum + roi, 0) / Math.max(1, categoryData[cat].rois.length));
+const profitsK = categories.map(cat => categoryData[cat].profits / 1000);
+if (charts.roiProfitByCategory) {
+charts.roiProfitByCategory.destroy();
+}
+charts.roiProfitByCategory = new Chart(ctx, {
+type: 'line',
+data: {
+labels: categories,
+datasets: [
+{
+label: 'ROI (%)',
+data: avgROIs,
+borderColor: '#3b82f6',
+backgroundColor: 'rgba(59, 130, 246, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y'
+},
+{
+label: 'Lucro Líquido (k)',
+data: profitsK,
+borderColor: '#6366f1',
+backgroundColor: 'rgba(99, 102, 241, 0.1)',
+borderWidth: 3,
+fill: false,
+yAxisID: 'y1'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+type: 'linear',
+display: true,
+position: 'left',
+ticks: {
+callback: function(value) {
+return value + '%';
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+y1: {
+type: 'linear',
+display: true,
+position: 'right',
+ticks: {
+callback: function(value) {
+return value + 'k R$';
+},
+color: '#94a3b8'
+},
+grid: {
+drawOnChartArea: false
+}
+},
+x: {
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+labels: {
+color: '#94a3b8'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['roiProfitByCategory'] = JSON.parse(JSON.stringify(charts.roiProfitByCategory.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'roiProfitByCategory');
+}
+function renderFinancialComparisonChart() {
+const ctx = document.getElementById('financialComparisonChart').getContext('2d');
+const categoryFinancial = {};
+currentData.forEach(item => {
+const cat = item.Categoria || '';
+if (!categoryFinancial[cat]) {
+categoryFinancial[cat] = { revenue: 0, costs: 0, profit: 0 };
+}
+categoryFinancial[cat].revenue += item.Receita_Total || 0;
+categoryFinancial[cat].costs += item.Custo_Total || 0;
+categoryFinancial[cat].profit += item.Lucro_Liquido || 0;
+});
+const categories = Object.keys(categoryFinancial).sort();
+const revenues = categories.map(cat => categoryFinancial[cat].revenue);
+const costs = categories.map(cat => categoryFinancial[cat].costs);
+const profits = categories.map(cat => categoryFinancial[cat].profit);
+if (charts.financialComparison) {
+charts.financialComparison.destroy();
+}
+charts.financialComparison = new Chart(ctx, {
+type: 'bar',
+data: {
+labels: categories,
+datasets: [
+{
+label: 'Faturamento (R$)',
+data: revenues,
+backgroundColor: 'rgba(59, 130, 246, 0.7)',
+borderColor: '#3b82f6',
+borderWidth: 2,
+yAxisID: 'y'
+},
+{
+label: 'Custos (R$)',
+data: costs,
+backgroundColor: 'rgba(99, 102, 241, 0.7)',
+borderColor: '#6366f1',
+borderWidth: 2,
+yAxisID: 'y'
+},
+{
+label: 'Lucro (R$)',
+data: profits,
+backgroundColor: 'rgba(16, 185, 129, 0.7)',
+borderColor: '#10b981',
+borderWidth: 2,
+yAxisID: 'y'
+}
+]
+},
+options: {
+responsive: true,
+maintainAspectRatio: false,
+scales: {
+y: {
+beginAtZero: true,
+ticks: {
+callback: function(value) {
+return 'R$ ' + value.toLocaleString('pt-BR');
+},
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+},
+x: {
+ticks: {
+color: '#94a3b8'
+},
+grid: {
+display: true,
+color: 'rgba(148, 163, 184, 0.2)'
+}
+}
+},
+plugins: {
+legend: {
+labels: {
+color: '#94a3b8'
+}
+}
+}
+}
+});
+const container = ctx.canvas.closest('.chart-container');
+defaultColors['financialComparison'] = JSON.parse(JSON.stringify(charts.financialComparison.config.data.datasets.map(ds => ({
+backgroundColor: ds.backgroundColor,
+borderColor: ds.borderColor
+}))));
+populateColorPalette(container, 'financialComparison');
+}
+// Renderizar tabela com headers dinâmicos
+function renderTable() {
+const tableBody = document.getElementById('table-body');
+const tableHeader = document.getElementById('table-header');
+tableBody.innerHTML = '';
+if (filteredData.length === 0) {
+const headers = columnOrder.filter(col => !hiddenColumns.has(col));
+tableHeader.innerHTML = `<th colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">Nenhum dado disponível</th>`;
+const row = document.createElement('tr');
+row.innerHTML = `<td colspan="${headers.length}" style="text-align:center; color:var(--text-muted);">Nenhum dado disponível</td>`;
+tableBody.appendChild(row);
+renderPagination();
+toggleTableVisibility();
+return;
+}
+const visibleColumns = columnOrder.filter(col => !hiddenColumns.has(col));
+tableHeader.innerHTML = visibleColumns.map(key => {
+const display = key.replace(/_/g, ' ').split(' ').map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase()).join(' ');
+const sortClass = sortConfig.key === key ? `sort-${sortConfig.direction}` : '';
+return `<th class="draggable ${sortClass}" data-key="${key}">${display}</th>`;
+}).join('');
+setupColumnDrag();
+const startIndex = (currentPage - 1) * itemsPerPage;
+const endIndex = startIndex + itemsPerPage;
+const pageData = filteredData.slice(startIndex, endIndex);
+pageData.forEach(item => {
+const row = document.createElement('tr');
+row.innerHTML = visibleColumns.map(key => {
+const value = item[key];
+let td = `<td`;
+if (['Lucro_Liquido', 'ROI_'].includes(key)) {
+const cls = (value || 0) >= 0 ? 'positive' : 'negative';
+td += ` class="${cls}"`;
+}
+td += ` title="${value}">${formatValue(value, key)}</td>`;
+return td;
+}).join('');
+tableBody.appendChild(row);
+});
+renderPagination();
+toggleTableVisibility();
+}
+// Renderizar paginação
+function renderPagination() {
+const pagination = document.getElementById('pagination');
+pagination.innerHTML = '';
+const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+const prevButton = document.createElement('button');
+prevButton.textContent = 'Anterior';
+prevButton.disabled = currentPage === 1;
+prevButton.addEventListener('click', () => {
+if (currentPage > 1) {
+currentPage--;
+renderTable();
+}
+});
+pagination.appendChild(prevButton);
+for (let i = 1; i <= totalPages; i++) {
+const pageButton = document.createElement('button');
+pageButton.textContent = i;
+pageButton.classList.toggle('active', i === currentPage);
+pageButton.addEventListener('click', () => {
+currentPage = i;
+renderTable();
+});
+pagination.appendChild(pageButton);
+}
+const nextButton = document.createElement('button');
+nextButton.textContent = 'Próximo';
+nextButton.disabled = currentPage === totalPages || totalPages === 0;
+nextButton.addEventListener('click', () => {
+if (currentPage < totalPages) {
+currentPage++;
+renderTable();
+}
+});
+pagination.appendChild(nextButton);
+}
+// Configurar event listeners
+function setupEventListeners() {
+document.getElementById('apply-filters').addEventListener('click', applyFilters);
+document.getElementById('reset-filters').addEventListener('click', resetFilters);
+document.getElementById('export-charts').addEventListener('click', exportCharts);
+document.getElementById('export-report').addEventListener('click', exportReport);
+document.getElementById('load-file').addEventListener('click', loadFileClick);
+document.getElementById('clear-data').addEventListener('click', clearData);
+document.getElementById('salvar-filtro').addEventListener('click', saveFilter);
+document.getElementById('carregar-filtro').addEventListener('click', loadFilter);
+const debounce = (func, delay) => {
+let timer;
+return (...args) => {
+clearTimeout(timer);
+timer = setTimeout(() => func(...args), delay);
+};
+};
+const debouncedApply = debounce(applyFilters, 300);
+document.querySelectorAll('.filter-group input').forEach(el => {
+el.addEventListener('input', debouncedApply);
+});
+document.querySelectorAll('.filter-group select').forEach(el => {
+el.addEventListener('change', applyFilters);
+});
+document.getElementById('chart-modal').addEventListener('click', (e) => {
+if (e.target === document.getElementById('chart-modal')) {
+closeExpanded();
+}
+});
+document.getElementById('close-expand').addEventListener('click', closeExpanded);
+setupCustomModals();
+}
+// Função para configurar custom modals
+function setupCustomModals() {
+const alertModal = document.getElementById('custom-alert-modal');
+const alertMessage = document.getElementById('custom-alert-message');
+const alertOk = document.getElementById('custom-alert-ok');
+const confirmModal = document.getElementById('custom-confirm-modal');
+const confirmMessage = document.getElementById('custom-confirm-message');
+const confirmOk = document.getElementById('custom-confirm-ok');
+const confirmCancel = document.getElementById('custom-confirm-cancel');
+window.showAlert = function(message) {
+alertMessage.textContent = message;
+alertModal.style.display = 'flex';
+};
+alertOk.addEventListener('click', () => {
+alertModal.style.display = 'none';
+});
+window.showConfirm = function(message, callback) {
+confirmMessage.textContent = message;
+confirmModal.style.display = 'flex';
+confirmOk.onclick = () => {
+confirmModal.style.display = 'none';
+callback(true);
+};
+confirmCancel.onclick = () => {
+confirmModal.style.display = 'none';
+callback(false);
+};
+};
+window.showDetail = function(title, message) {
+  document.getElementById('custom-detail-title').innerHTML = title;
+  document.getElementById('custom-detail-message').innerHTML = message;
+  document.getElementById('custom-detail-modal').style.display = 'flex';
+};
+document.getElementById('custom-detail-ok').addEventListener('click', () => {
+document.getElementById('custom-detail-modal').style.display = 'none';
+});
+document.querySelectorAll('.tooltip-icon').forEach(icon => {
+  icon.addEventListener('click', () => {
+    const container = icon.closest('.chart-container') || icon.closest('.stat-card');
+    const titleElem = container.querySelector('.chart-title') || container.querySelector('.stat-label');
+    const title = titleElem ? titleElem.textContent.trim() : 'Explicação Detalhada';
+    const canvas = container.querySelector('canvas');
+    const divChart = container.querySelector('.chart-wrapper > div');
+    const key = canvas ? canvas.id : (divChart ? divChart.id : container.dataset.key || '');
+    const detail = detailedExplanations[key] || icon.nextElementSibling.innerHTML || 'Sem explicação detalhada disponível.';
+    showDetail(title, detail);
+  });
+});
+}
+// Aplicar filtros
+function applyFilters() {
+const marketplaces = Array.from(document.getElementById('marketplace-filter').selectedOptions).map(opt => opt.value).filter(Boolean);
+const categories = Array.from(document.getElementById('category-filter').selectedOptions).map(opt => opt.value).filter(Boolean);
+const produto = document.getElementById('produto-filter').value.toLowerCase();
+const faturamentoMin = parseFloat(document.getElementById('faturamento-min').value) || -Infinity;
+const faturamentoMax = parseFloat(document.getElementById('faturamento-max').value) || Infinity;
+const roiMin = parseFloat(document.getElementById('roi-min').value) || -Infinity;
+const roiMax = parseFloat(document.getElementById('roi-max').value) || Infinity;
+const roasMin = parseFloat(document.getElementById('roas-min').value) || -Infinity;
+const roasMax = parseFloat(document.getElementById('roas-max').value) || Infinity;
+const lucroMin = parseFloat(document.getElementById('lucro-min').value) || -Infinity;
+const lucroMax = parseFloat(document.getElementById('lucro-max').value) || Infinity;
+const cacMin = parseFloat(document.getElementById('cac-min').value) || -Infinity;
+const cacMax = parseFloat(document.getElementById('cac-max').value) || Infinity;
+const tipoCliente = document.getElementById('tipo-cliente-filter').value;
+const statusFinanceiro = document.getElementById('status-financeiro-filter').value;
+const recebiveis = parseInt(document.getElementById('recebiveis-days').value) || Infinity;
+const qtdMin = parseInt(document.getElementById('qtd-min').value) || -Infinity;
+const qtdMax = parseInt(document.getElementById('qtd-max').value) || Infinity;
+const buscaGlobal = document.getElementById('busca-global').value.toLowerCase();
+currentData = sampleData.filter(item => {
+if (marketplaces.length > 0 && !marketplaces.includes(item.Canal)) return false;
+if (categories.length > 0 && !categories.includes(item.Categoria)) return false;
+if (produto && !( (item.SKU || '').toLowerCase().includes(produto) || (item.ID_Produto || '').toLowerCase().includes(produto) )) return false;
+if (parseFloat(item.Receita_Total || 0) < faturamentoMin || parseFloat(item.Receita_Total || 0) > faturamentoMax) return false;
+if (parseFloat(item.ROI_ || 0) < roiMin || parseFloat(item.ROI_ || 0) > roiMax) return false;
+if (parseFloat(item.ROAS || 0) < roasMin || parseFloat(item.ROAS || 0) > roasMax) return false;
+if (parseFloat(item.Lucro_Liquido || 0) < lucroMin || parseFloat(item.Lucro_Liquido || 0) > lucroMax) return false;
+if (parseFloat(item.CAC || 0) < cacMin || parseFloat(item.CAC || 0) > cacMax) return false;
+if (tipoCliente && item.Tipo_Cliente !== tipoCliente) return false;
+if (statusFinanceiro && item.Status_Financeiro !== statusFinanceiro) return false;
+if (parseFloat(item.Recebiveis_Dias || 0) > recebiveis) return false;
+if (parseFloat(item.Vendas_Qtd || 0) < qtdMin || parseFloat(item.Vendas_Qtd || 0) > qtdMax) return false;
+if (buscaGlobal && !Object.values(item).some(v => String(v).toLowerCase().includes(buscaGlobal))) return false;
+return true;
+});
+filteredData = [...currentData];
+document.getElementById('table-search').value = '';
+currentPage = 1;
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+updateDashboard();
+renderTable();
+updateRecordCounter();
+toggleTableVisibility();
+}
+// Resetar filtros
+function resetFilters() {
+document.getElementById('marketplace-filter').value = '';
+Array.from(document.getElementById('marketplace-filter').options).forEach(opt => opt.selected = false);
+document.getElementById('category-filter').value = '';
+Array.from(document.getElementById('category-filter').options).forEach(opt => opt.selected = false);
+document.getElementById('produto-filter').value = '';
+document.getElementById('faturamento-min').value = '';
+document.getElementById('faturamento-max').value = '';
+document.getElementById('roi-min').value = '';
+document.getElementById('roi-max').value = '';
+document.getElementById('roas-min').value = '';
+document.getElementById('roas-max').value = '';
+document.getElementById('lucro-min').value = '';
+document.getElementById('lucro-max').value = '';
+document.getElementById('cac-min').value = '';
+document.getElementById('cac-max').value = '';
+document.getElementById('tipo-cliente-filter').value = '';
+document.getElementById('status-financeiro-filter').value = '';
+document.getElementById('recebiveis-days').value = '';
+document.getElementById('qtd-min').value = '';
+document.getElementById('qtd-max').value = '';
+document.getElementById('busca-global').value = '';
+document.getElementById('table-search').value = '';
+currentData = [...sampleData];
+filteredData = [...currentData];
+currentPage = 1;
+const result = computeAllMetrics(currentData);
+computedMetrics = result.metrics;
+rfmData = result.rfm;
+crescimentoMensal = result.growth;
+churnRateGlobal = result.churn;
+updateDashboard();
+renderTable();
+updateRecordCounter();
+toggleTableVisibility();
+}
+// Exportar gráficos
+function exportCharts() {
+showAlert('Funcionalidade de exportação de gráficos seria implementada aqui!');
+}
+// Exportar relatório
+function exportReport() {
+const wb = XLSX.utils.book_new();
+if (currentData.length === 0) {
+showAlert('Nenhum dado para exportar.');
+return;
+}
+const headers = Object.keys(currentData[0]);
+const ws_data = [headers];
+currentData.forEach(item => {
+ws_data.push(headers.map(key => item[key]));
+});
+const ws = XLSX.utils.aoa_to_sheet(ws_data);
+XLSX.utils.book_append_sheet(wb, ws, 'Relatório Financeiro');
+XLSX.writeFile(wb, 'relatorio_financeiro.xlsx');
+}
+function populateColorPalette(paletteContainer, chartId) {
+const palette = paletteContainer.querySelector('.color-palette');
+palette.innerHTML = '';
+const chart = charts[chartId];
+chart.config.data.datasets.forEach((ds, dsIdx) => {
+const colors = [];
+if (ds.backgroundColor) {
+if (typeof ds.backgroundColor === 'string') {
+colors.push({type: 'backgroundColor', value: ds.backgroundColor, subIdx: -1});
+} else if (Array.isArray(ds.backgroundColor)) {
+ds.backgroundColor.forEach((c, i) => colors.push({type: 'backgroundColor', value: c, subIdx: i}));
+}
+}
+if (ds.borderColor) {
+if (typeof ds.borderColor === 'string') {
+colors.push({type: 'borderColor', value: ds.borderColor, subIdx: -1});
+} else if (Array.isArray(ds.borderColor)) {
+ds.borderColor.forEach((c, i) => colors.push({type: 'borderColor', value: c, subIdx: i}));
+}
+}
+colors.forEach(colorInfo => {
+const label = document.createElement('label');
+const text = `DS${dsIdx+1} ${colorInfo.type}${colorInfo.subIdx >= 0 ? ` [${colorInfo.subIdx+1}]` : ''}: `;
+label.textContent = text;
+const input = document.createElement('input');
+input.type = 'color';
+input.value = colorInfo.value;
+input.addEventListener('input', () => {
+if (colorInfo.subIdx >= 0) {
+ds[colorInfo.type][colorInfo.subIdx] = input.value;
+} else {
+ds[colorInfo.type] = input.value;
+}
+chart.update();
+});
+label.appendChild(input);
+palette.appendChild(label);
+});
+});
+}
+function initChartSelectors() {
+document.querySelectorAll('.chart-container').forEach(container => {
+const canvas = container.querySelector('canvas');
+if (!canvas) return;
+const chartId = canvas.dataset.chartKey;
+const chart = charts[chartId];
+if (!chart) return;
+const typeSelect = container.querySelector('.chart-type');
+typeSelect.value = chart.config.type;
+typeSelect.addEventListener('change', () => {
+chart.config.type = typeSelect.value;
+chart.update();
+});
+const hideBtn = container.querySelector('.hide-card');
+hideBtn.addEventListener('click', () => {
+container.style.display = 'none';
+});
+const exportBtn = container.querySelector('.export-chart');
+exportBtn.addEventListener('click', () => {
+const url = canvas.toDataURL('image/png');
+const a = document.createElement('a');
+a.href = url;
+a.download = canvas.id + '.png';
+a.click();
+});
+const expandBtn = container.querySelector('.expand-chart');
+expandBtn.addEventListener('click', () => {
+openExpandedChart(chartId);
+});
+const colorsBtn = container.querySelector('.colors-btn');
+colorsBtn.addEventListener('click', () => {
+const palette = container.querySelector('.color-palette');
+palette.style.display = palette.style.display === 'block' ? 'none' : 'block';
+});
+const resetBtn = container.querySelector('.reset-colors');
+resetBtn.addEventListener('click', () => {
+chart.config.data.datasets.forEach((ds, idx) => {
+ds.backgroundColor = defaultColors[chartId][idx].backgroundColor;
+ds.borderColor = defaultColors[chartId][idx].borderColor;
+});
+chart.update();
+populateColorPalette(container, chartId);
+});
+const projectorCheck = container.querySelector('.projector-radio');
+projectorCheck.addEventListener('change', () => {
+container.dataset.projector = projectorCheck.checked ? 'true' : 'false';
+});
+});
+}
+function openExpandedChart(chartId) {
+const modal = document.getElementById('chart-modal');
+modal.style.display = 'flex';
+const expandedWrapper = document.getElementById('expanded-chart-wrapper');
+expandedWrapper.innerHTML = '<canvas id="expanded-canvas"></canvas>';
+const expandedCtx = document.getElementById('expanded-canvas').getContext('2d');
+const originalChart = charts[chartId];
+const config = JSON.parse(JSON.stringify(originalChart.config));
+const expandedChart = new Chart(expandedCtx, config);
+charts.expanded = expandedChart;
+defaultColors.expanded = JSON.parse(JSON.stringify(defaultColors[chartId]));
+const selectorClone = originalChart.canvas.closest('.chart-container').querySelector('.chart-selector').cloneNode(true);
+const expandedContainer = document.getElementById('expanded-chart-container');
+expandedContainer.appendChild(selectorClone);
+selectorClone.style.display = 'flex';
+selectorClone.querySelector('.hide-card').remove();
+selectorClone.querySelector('.expand-chart').remove();
+const typeSelectClone = selectorClone.querySelector('.chart-type');
+typeSelectClone.value = config.type;
+typeSelectClone.addEventListener('change', () => {
+expandedChart.config.type = typeSelectClone.value;
+expandedChart.update();
+});
+const exportClone = selectorClone.querySelector('.export-chart');
+exportClone.addEventListener('click', () => {
+const url = expandedCtx.canvas.toDataURL('image/png');
+const a = document.createElement('a');
+a.href = url;
+a.download = 'expanded-chart.png';
+a.click();
+});
+const colorsBtnClone = selectorClone.querySelector('.colors-btn');
+colorsBtnClone.addEventListener('click', () => {
+const palette = selectorClone.querySelector('.color-palette');
+palette.style.display = palette.style.display === 'block' ? 'none' : 'block';
+});
+populateColorPalette(expandedContainer, 'expanded');
+const resetClone = selectorClone.querySelector('.reset-colors');
+resetClone.addEventListener('click', () => {
+expandedChart.config.data.datasets.forEach((ds, idx) => {
+ds.backgroundColor = defaultColors.expanded[idx].backgroundColor;
+ds.borderColor = defaultColors.expanded[idx].borderColor;
+});
+expandedChart.update();
+populateColorPalette(expandedContainer, 'expanded');
+});
+const projectorClone = selectorClone.querySelector('.projector-radio');
+projectorClone.addEventListener('change', () => {
+expandedContainer.dataset.projector = projectorClone.checked ? 'true' : 'false';
+});
+}
+function closeExpanded() {
+document.getElementById('chart-modal').style.display = 'none';
+if (charts.expanded) {
+charts.expanded.destroy();
+delete charts.expanded;
+}
+delete defaultColors.expanded;
+document.getElementById('expanded-chart-wrapper').innerHTML = '';
+const selector = document.querySelector('#expanded-chart-container .chart-selector');
+if (selector) selector.remove();
+}
+function restoreProjectorSelections() {
+document.querySelectorAll('.projector-radio').forEach(radio => {
+const container = radio.closest('.chart-container');
+const canvas = container.querySelector('[data-chart-key]');
+if (!canvas) return;
+const key = canvas.dataset.chartKey;
+radio.checked = selectedCharts.includes(key);
+});
+}
+function handleProjectorChange(key, radio) {
+if (radio.checked) {
+if (selectedCharts.length >= 8) {
+showAlert('Permitido somente até 8 gráficos.');
+radio.checked = false;
+return;
+}
+if (!selectedCharts.includes(key)) {
+selectedCharts.push(key);
+}
+} else {
+selectedCharts = selectedCharts.filter(k => k !== key);
+}
+localStorage.setItem('selectedCharts', JSON.stringify(selectedCharts));
+}
+const detailedExplanations = {
+'roiProfitByCategoryChart': `
+Olá! Bem-vindo a este gráfico simples. Ele é como um mapa que mostra como o dinheiro que você investe em produtos está se transformando em lucro ao longo do tempo ou por tipo de produto (como maquiagem, perfume, etc.).<br><br>
+Imagine que você plantou sementes (investimento) e está vendo se elas viram árvores com frutas (lucro). Há duas linhas principais:<br><br>
+- A linha azul: Mostra o ROI (Retorno sobre Investimento). É como perguntar: 'Por cada R$1 que eu gasto, quanto eu ganho de volta?' Se for 100%, você ganha R$1 de lucro para cada R$1 investido. Quanto maior o número, melhor! Meta simples: Acima de 50% é bom.<br><br>
+- A linha vermelha: Mostra o Lucro Líquido em milhares de reais (k). Por exemplo, 12k significa R$12.000 de lucro real depois de tirar todos os custos.<br><br>
+Por que usar este gráfico? Para ver quais produtos estão 'felizes' (linhas subindo) e quais precisam de ajuda (linhas caindo). Foque nos produtos com linhas azuis altas para investir mais!<br><br>
+Dicas fáceis:<br>
+- Passe o mouse no gráfico para ver números exatos em cada ponto.<br>
+- Se uma linha está vermelha e baixa, pode ser hora de reduzir custos nesse produto.<br>
+- Atualize os filtros (como por mês ou categoria) para ver detalhes específicos.<br>
+- Exemplo: Se 'Maquiagem' tem ROI de 145%, isso significa que é um super-herói das vendas. <br><br>
+Se algo não estiver claro, pergunte. Este gráfico ajuda você a tomar decisões sem ser expert em números!
+`,
+'financialComparisonChart': `
+Olá! Bem-vindo a este gráfico simples. Ele compara o faturamento, os custos e o lucro por categoria de produto, como um balanço financeiro fácil de entender.<br><br>
+Imagine que para cada tipo de produto, você tem três barras coloridas:<br><br>
+- Barra azul: Faturamento - Quanto dinheiro entrou com as vendas desse produto.<br><br>
+- Barra roxa: Custos - Quanto você gastou para produzir, anunciar e vender.<br><br>
+- Barra verde: Lucro - O que sobrou depois de subtrair os custos do faturamento. Se for positivo, bom sinal!<br><br>
+Por que usar este gráfico? Para ver se uma categoria é rentável (lucro alto) ou se está consumindo dinheiro (custos altos). Ajuda a decidir onde investir mais ou cortar gastos.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas barras para ver números exatos.<br><br>
+- Se o lucro for menor que os custos, foque em reduzir despesas nessa categoria.<br><br>
+- Atualize os filtros para ver por mês ou canal específico.<br><br>
+- Exemplo: Se 'Eletrônicos' tem faturamento alto mas lucro baixo, talvez os custos de anúncio estejam altos demais.<br><br>
+Se precisar de mais ajuda, pergunte. Este gráfico torna a análise financeira simples e prática!
+`,
+'costDistributionChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra como os custos estão divididos entre anúncios, produtos e outros, como um bolo cortado em fatias.<br><br>
+Imagine que o total de custos é o bolo inteiro, e cada fatia representa uma parte:<br><br>
+- Fatia azul: Gastos com anúncios - Quanto foi investido em ads.<br><br>
+- Fatia verde: Custo dos produtos - Quanto custou fabricar ou comprar os itens.<br><br>
+- Fatia roxa: Outros custos - Coisas como frete, impostos ou operações.<br><br>
+Por que usar este gráfico? Para identificar onde o dinheiro está indo e encontrar maneiras de otimizar, como reduzir anúncios caros se eles forem a maior fatia.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas fatias para ver percentuais e valores exatos.<br><br>
+- Se anúncios forem mais de 30%, avalie se o ROAS é bom.<br><br>
+- Atualize filtros para ver distribuição por categoria ou mês.<br><br>
+- Exemplo: Se 'outros custos' for alto, cheque frete ou taxas.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico ajuda a controlar despesas de forma visual!
+`,
+'nrr-line-chart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a taxa de retenção de receita líquida (NRR), como a variação da receita recorrente ao longo dos meses.<br><br>
+Imagine que a linha verde representa quanto a receita se manteve ou cresceu de um mês para o outro, em percentual.<br><br>
+- Linha acima de 100%: A receita cresceu (bom sinal!).<br><br>
+- Linha em 100%: Receita estável.<br><br>
+- Linha abaixo de 100%: Perda de receita (atenção!).<br><br>
+Por que usar este gráfico? Para avaliar a saúde do negócio, vendo se clientes continuam comprando e gerando receita.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse na linha para ver valores exatos por mês.<br><br>
+- Meta simples: Acima de 100% é ótimo para crescimento.<br><br>
+- Atualize filtros para ver por categoria ou canal.<br><br>
+- Exemplo: Se NRR for 120%, significa 20% de crescimento na receita recorrente.<br><br>
+Se precisar de mais, pergunte. Este gráfico é chave para negócios sustentáveis!
+`,
+'rfmHeatmapChart': `
+Olá! Bem-vindo a este gráfico simples. Ele é um mapa de calor que correlaciona o ROI com o volume de vendas por segmentos RFM, como um termômetro de desempenho.<br><br>
+Imagine uma tabela com cores: verde para alto, amarelo para médio, vermelho para baixo. Linhas para ROI, colunas para vendas.<br><br>
+- Verde: Alto ROI e vendas - Ótimas oportunidades.<br><br>
+- Amarelo: Médio - Pode melhorar.<br><br>
+- Vermelho: Baixo - Atenção para ajustes.<br><br>
+Por que usar este gráfico? Para identificar padrões, como quais segmentos geram mais retorno, e focar estratégias.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas células para ver percentuais.<br><br>
+- Foque em verdes para replicar sucesso.<br><br>
+- Atualize filtros para ver por categoria.<br><br>
+- Exemplo: Se 'alto ROI e altas vendas' for 30%, invista mais nesse segmento.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico otimiza ações de marketing!
+`,
+'clientsByRfmCategoryChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a distribuição de clientes por categorias RFM, como um bolo dividido em fatias por comportamento.<br><br>
+Imagine fatias coloridas para cada segmento RFM (Recency: recente, Frequency: frequência, Monetary: valor gasto).<br><br>
+- Campeões: Clientes top, compram muito e recente.<br><br>
+- Perdidos: Não compram há tempo.<br><br>
+Por que usar este gráfico? Para segmentar clientes e priorizar ações, como fidelizar leais ou reativar perdidos.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas fatias para ver percentuais.<br><br>
+- Meta: Aumentar fatia de 'Campeões'.<br><br>
+- Atualize filtros para ver por produto.<br><br>
+- Exemplo: Se 'Leal' for 40%, crie programa de fidelidade.<br><br>
+Se precisar, pergunte. Este gráfico melhora o marketing personalizado!
+`,
+'newVsRecurrentChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a proporção de clientes novos versus recorrentes, como um bolo dividido em duas fatias.<br><br>
+Imagine uma fatia vermelha para novos clientes e azul para recorrentes.<br><br>
+- Novos: Primeira compra.<br><br>
+- Recorrentes: Compram novamente.<br><br>
+Por que usar este gráfico? Para avaliar retenção (recorrentes altos = bom) e aquisição (novos altos = crescimento).<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para percentuais exatos.<br><br>
+- Meta: Mais de 50% recorrentes para estabilidade.<br><br>
+- Atualize filtros para ver por canal.<br><br>
+- Exemplo: Se recorrentes for 60%, foque em fidelidade.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico equilibra crescimento e retenção!
+`,
+'roiByChannelChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra o ROI médio por canal de vendas, como barras coloridas para cada canal (ex: Amazon, Shopee).<br><br>
+Imagine barras altas para canais rentáveis, onde cada R$1 investido retorna mais lucro.<br><br>
+- Barra alta: ROI bom, invista mais.<br><br>
+- Barra baixa: ROI ruim, reavalie.<br><br>
+Por que usar este gráfico? Para identificar canais mais rentáveis e alocar recursos de forma inteligente.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas barras para valores exatos.<br><br>
+- Meta: ROI acima de 100% em canais principais.<br><br>
+- Atualize filtros para ver por mês.<br><br>
+- Exemplo: Se 'Mercado Livre' tem ROI 150%, foque nele.<br><br>
+Se precisar, pergunte. Este gráfico otimiza sua estratégia de canais!
+`,
+'revenueByChannelOverTimeChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a evolução do faturamento por canal ao longo dos meses, como linhas coloridas para cada canal.<br><br>
+Imagine linhas subindo para crescimento ou caindo para quedas, revelando tendências.<br><br>
+- Linha subindo: Canal crescendo.<br><br>
+- Linha estável: Consistente.<br><br>
+Por que usar este gráfico? Para detectar sazonalidades e ajustar estratégias por canal.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse nas linhas para valores mensais.<br><br>
+- Foque em linhas crescentes para investir.<br><br>
+- Atualize filtros para categorias específicas.<br><br>
+- Exemplo: Se 'Amazon' sobe no Natal, prepare estoque.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico prevê tendências!
+`,
+'salesShareByChannelChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a participação percentual de cada canal nas vendas totais, como barras coloridas.<br><br>
+Imagine barras representando quanto cada canal contribui para o total.<br><br>
+- Barra grande: Canal dominante.<br><br>
+- Barra pequena: Menor impacto.<br><br>
+Por que usar este gráfico? Para destacar dependências (um canal grande demais?) e promover diversificação.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para percentuais exatos.<br><br>
+- Meta: Nenhum canal acima de 50% para risco baixo.<br><br>
+- Atualize filtros para ver por produto.<br><br>
+- Exemplo: Se 'Shopee' é 40%, equilibre com outros.<br><br>
+Se precisar, pergunte. Este gráfico equilibra sua distribuição de vendas!
+`,
+'roasByCampaignChannelChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra o ROAS médio por campanha ou canal, como barras para medir eficácia de ads.<br><br>
+Imagine barras altas para ROAS bom, onde cada R$1 em ads retorna mais receita.<br><br>
+- Barra alta: Campanha eficiente.<br><br>
+- Barra baixa: Ajuste ou pause.<br><br>
+Por que usar este gráfico? Para avaliar investimentos em publicidade e otimizar orçamento.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores exatos (ex: 5x significa R$5 por R$1 gasto).<br><br>
+- Meta: ROAS acima de 4x.<br><br>
+- Atualize filtros para canais específicos.<br><br>
+- Exemplo: Se 'Meta Ads' é 6x, aumente investimento.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico maximiza retorno de ads!
+`,
+'cacEvolutionChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra a evolução do CAC (custo de aquisição de cliente) por categoria ao longo do tempo, como linhas coloridas.<br><br>
+Imagine linhas caindo para CAC mais baixo, significando eficiência em atrair clientes.<br><br>
+- Linha caindo: Melhorando.<br><br>
+- Linha subindo: Atenção para custos.<br><br>
+Por que usar este gráfico? Para monitorar eficiência na aquisição e ajustar estratégias.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores mensais.<br><br>
+- Meta: CAC abaixo do LTV.<br><br>
+- Atualize filtros para categorias específicas.<br><br>
+- Exemplo: Se CAC cai para R$50, ads estão funcionando.<br><br>
+Se precisar, pergunte. Este gráfico reduz custos de aquisição!
+`,
+'cacVsLtvChart': `
+Olá! Bem-vindo a este gráfico simples. Ele compara CAC e LTV ao longo dos meses, como duas linhas para sustentabilidade.<br><br>
+Imagine linha laranja para CAC (custo para ganhar cliente) e verde para LTV (valor que cliente gera).<br><br>
+- LTV > CAC: Bom, sustentável.<br><br>
+- CAC > LTV: Problema, perda.<br><br>
+Por que usar este gráfico? Para avaliar se o modelo de aquisição é viável a longo prazo.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores exatos.<br><br>
+- Meta: LTV 3x CAC.<br><br>
+- Atualize filtros para canais.<br><br>
+- Exemplo: Se LTV R$300 e CAC R$100, ótimo!<br><br>
+Se algo não estiver claro, pergunte. Este gráfico garante lucro futuro!
+`,
+'adsByPlatformChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra o desempenho de anúncios por plataforma, como barras para receita gerada.<br><br>
+Imagine barras altas para plataformas que trazem mais receita de ads.<br><br>
+- Barra alta: Plataforma eficiente.<br><br>
+- Barra baixa: Reavalie investimento.<br><br>
+Por que usar este gráfico? Para otimizar orçamento de ads em plataformas que funcionam melhor.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores exatos.<br><br>
+- Foque nas top 3 plataformas.<br><br>
+- Atualize filtros para campanhas.<br><br>
+- Exemplo: Se 'Google Ads' gera R$50k, invista mais.<br><br>
+Se precisar, pergunte. Este gráfico melhora ROI de anúncios!
+`,
+'roiSalesCacProjectionChart': `
+Olá! Bem-vindo a este gráfico simples. Ele projeta ROI, vendas e CAC futuros baseado em tendências, como linhas para planejamento.<br><br>
+Imagine linhas para atual e projeções (+1M, +2M).<br><br>
+- ROI subindo: Bom retorno.<br><br>
+- CAC caindo: Eficiência.<br><br>
+Por que usar este gráfico? Para planejar estratégias com base em dados atuais.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores projetados.<br><br>
+- Use para orçamentos futuros.<br><br>
+- Atualize filtros para cenários específicos.<br><br>
+- Exemplo: Se ROI projeta 150%, prepare expansão.<br><br>
+Se algo não estiver claro, pergunte. Este gráfico auxilia no planejamento!
+`,
+'ltvClientsGrowthChart': `
+Olá! Bem-vindo a este gráfico simples. Ele mostra o crescimento acumulado de LTV e clientes por trimestre, como linhas e áreas.<br><br>
+Imagine linha azul para LTV acumulado e verde para clientes, mostrando evolução.<br><br>
+- Subindo: Crescimento bom.<br><br>
+- Estável: Manutenção.<br><br>
+Por que usar este gráfico? Para ver evolução da base de clientes e valor gerado.<br><br>
+Dicas fáceis:<br>
+- Passe o mouse para valores trimestrais.<br><br>
+- Meta: Crescimento constante.<br><br>
+- Atualize filtros para categorias.<br><br>
+- Exemplo: Se LTV acumula R$1M, clientes estão valiosos.<br><br>
+Se precisar, pergunte. Este gráfico mostra valor a longo prazo!
+`,
+'faturamentoTotal': `
+Olá! Bem-vindo a este card simples. Ele mostra o faturamento total, a soma de todas as receitas geradas no período.<br><br>
+Imagine o total de dinheiro que entrou das vendas, como um medidor de volume de negócios.<br><br>
+- Alto: Vendas fortes.<br><br>
+- Baixo: Precisa impulsionar.<br><br>
+Por que usar? Para indicar o tamanho das operações e comparar períodos.<br><br>
+Dicas: Foque em aumentar com marketing. Exemplo: R$1M é ótimo!
+`,
+'ticketMedio': `
+Olá! Bem-vindo a este card simples. Ele mostra o ticket médio, valor médio por transação.<br><br>
+Imagine quanto cada cliente gasta por compra em média.<br><br>
+- Alto: Clientes gastam mais.<br><br>
+- Baixo: Incentive upsell.<br><br>
+Por que usar? Reflete comportamento de compra.<br><br>
+Dicas: Aumente com bundles. Exemplo: R$200 é bom!
+`,
+'ltv': `
+Olá! Bem-vindo a este card simples. Ele mostra o LTV médio, valor vitalício estimado por cliente.<br><br>
+Imagine quanto um cliente gera ao longo do tempo.<br><br>
+- Alto: Clientes valiosos.<br><br>
+- Baixo: Melhore retenção.<br><br>
+Por que usar? Projeta receita futura.<br><br>
+Dicas: Foque em fidelidade. Exemplo: R$500 é ótimo!
+`,
+'roi': `
+Olá! Bem-vindo a este card simples. Ele mostra o ROI médio, retorno sobre investimento.<br><br>
+Imagine quanto lucro por cada R$1 gasto.<br><br>
+- Alto: Investimentos eficientes.<br><br>
+- Baixo: Ajuste gastos.<br><br>
+Por que usar? Mede eficiência.<br><br>
+Dicas: Meta acima 100%. Exemplo: 120% é bom!
+`,
+'roas': `
+Olá! Bem-vindo a este card simples. Ele mostra o ROAS médio, retorno sobre gasto com ads.<br><br>
+Imagine quantas vezes o investimento em ads retorna retorna em receita.<br><br>
+- Alto: Ads eficientes.<br><br>
+- Baixo: Otimize campanhas.<br><br>
+Por que usar? Avalia publicidade.<br><br>
+Dicas: Meta 4x. Exemplo: 6x é ótimo!
+`,
+'ros': `
+Olá! Bem-vindo a este card simples. Ele mostra o ROS, retorno sobre vendas (margem de lucro).<br><br>
+Imagine percentual de lucro na receita total.<br><br>
+- Alto: Margens boas.<br><br>
+- Baixo: Reduza custos.<br><br>
+Por que usar? Representa rentabilidade.<br><br>
+Dicas: Meta 20%. Exemplo: 30% é bom!
+`,
+'cancelamentos': `
+Olá! Bem-vindo a este card simples. Ele mostra o número de cancelamentos no período.<br><br>
+Imagine quantas vendas foram perdidas.<br><br>
+- Baixo: Boa retenção.<br><br>
+- Alto: Investigate causas.<br><br>
+Por que usar? Impacta satisfação.<br><br>
+Dicas: Meta abaixo 5%. Exemplo: 2 é ótimo!
+`,
+'churnRate': `
+Olá! Bem-vindo a este card simples. Ele mostra a churn rate, taxa de perda de clientes.<br><br>
+Imagine percentual de clientes que saíram.<br><br>
+- Baixo: Alta fidelidade.<br><br>
+- Alto: Melhore retenção.<br><br>
+Por que usar? Mede lealdade.<br><br>
+Dicas: Meta abaixo 10%. Exemplo: 5% é bom!
+`,
+'crescimentoMensal': `
+Olá! Bem-vindo a este card simples. Ele mostra o crescimento mensal médio da receita.<br><br>
+Imagine quanto a receita cresce por mês.<br><br>
+- Alto: Progresso bom.<br><br>
+- Baixo: Ajuste estratégias.<br><br>
+Por que usar? Indica expansão.<br><br>
+Dicas: Meta 10%. Exemplo: 15% é ótimo!
+`,
+'lucroTotal': `
+Olá! Bem-vindo a este card simples. Ele mostra o lucro total após custos.<br><br>
+Imagine o dinheiro sobrando no final.<br><br>
+- Alto: Operações rentáveis.<br><br>
+- Baixo: Controle despesas.<br><br>
+Por que usar? Mede sucesso financeiro.<br><br>
+Dicas: Meta R$100k. Exemplo: R$200k é bom!
+`,
+'totalRegistros': `
+Olá! Bem-vindo a este card simples. Ele mostra o total de registros nos dados.<br><br>
+Imagine o número de entradas analisadas.<br><br>
+- Alto: Mais dados para insights.<br><br>
+Por que usar? Indica volume de dados.<br><br>
+Dicas: Mais registros = melhor análise.
+`,
+'totalClientes': `
+Olá! Bem-vindo a este card simples. Ele mostra o total de clientes únicos.<br><br>
+Imagine quantos clientes distintos.<br><br>
+- Alto: Base ampla.<br><br>
+Por que usar? Avalia alcance.<br><br>
+Dicas: Aumente com marketing.
+`,
+'mediaPedidosClientes': `
+Olá! Bem-vindo a este card simples. Ele mostra a média de pedidos por cliente.<br><br>
+Imagine frequência de compras.<br><br>
+- Alto: Clientes fiéis.<br><br>
+Por que usar? Indica retenção.<br><br>
+Dicas: Meta acima 2.
+`,
+'totalSKUs': `
+Olá! Bem-vindo a este card simples. Ele mostra o total de SKUs únicos.<br><br>
+Imagine variedade de produtos.<br><br>
+- Alto: Portfólio diversificado.<br><br>
+Por que usar? Representa oferta.<br><br>
+Dicas: Equilibre com demanda.
+`,
+'somaQuantidade': `
+Olá! Bem-vindo a este card simples. Ele mostra a soma de quantidades vendidas.<br><br>
+Imagine total de itens vendidos.<br><br>
+- Alto: Alto volume.<br><br>
+Por que usar? Mede escala.<br><br>
+Dicas: Compare com estoque.
+`,
+'mediaQuantidade': `
+Olá! Bem-vindo a este card simples. Ele mostra a média de quantidade por item.<br><br>
+Imagine vendas médias por produto.<br><br>
+- Alto: Produtos populares.<br><br>
+Por que usar? Avalia demanda.<br><br>
+Dicas: Foque em altos.
+`,
+'segmentosRFM': `
+Olá! Bem-vindo a este card simples. Ele mostra o número de segmentos RFM.<br><br>
+Imagine grupos de clientes por comportamento.<br><br>
+- Mais segmentos: Análise detalhada.<br><br>
+Por que usar? Para segmentação.<br><br>
+Dicas: Use para marketing.
+`
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,1521 @@
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Modo Projetor - Dashboard Analytics Enterprise Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+--bg-primary: #0a0f1a;
+--bg-secondary: #16213e;
+--bg-card: #2a344a;
+--accent-primary: #3b82f6; /* Enterprise Blue */
+--accent-secondary: #6366f1; /* Indigo */
+--accent-success: #10b981; /* Emerald Green */
+--accent-excellent: #059669; /* Darker Green for Ótimo */
+--accent-danger: #ef4444;
+--accent-warning: #f59e0b;
+--text-primary: #f8fafc;
+--text-secondary: #cbd5e1;
+--text-muted: #94a3b8;
+--border-color: #334155;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+--shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+--gradient-primary: linear-gradient(135deg, #3b82f6, #6366f1);
+--gradient-secondary: linear-gradient(135deg, #0a0f1a, #16213e);
+--row-even-bg: rgba(255, 255, 255, 0.025);
+}
+.light-theme {
+--bg-primary: #f0f0f0; /* Mescla de branco e cinza para evitar branco puro */
+--bg-secondary: #e0e0e0;
+--bg-card: #f8f8f8;
+--text-primary: #0f172a;
+--text-secondary: #475569;
+--text-muted: #64748b;
+--border-color: #d0d0d0;
+--shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+--shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+--gradient-secondary: linear-gradient(135deg, #f0f0f0, #d0d0d0);
+--row-even-bg: rgba(0, 0, 0, 0.025);
+}
+.light-theme .section-controls button:hover {
+background: rgba(0, 0, 0, 0.05);
+}
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+font-family: 'Inter', sans-serif;
+}
+html {
+height: auto;
+}
+body {
+background-color: var(--bg-primary);
+color: var(--text-primary);
+line-height: 1.6;
+display: flex;
+flex-direction: column;
+overflow-y: auto;
+height: auto;
+min-height: 100vh;
+}
+.main-container {
+flex: 1;
+display: flex;
+flex-direction: column;
+padding: 0;
+width: 100%;
+min-height: 100vh;
+overflow-y: auto;
+padding-top: 80px;
+}
+header {
+background: var(--gradient-secondary);
+color: var(--text-primary);
+padding: 1rem 0;
+border-bottom: 1px solid var(--border-color);
+box-shadow: var(--shadow);
+position: fixed;
+overflow: hidden;
+flex-shrink: 0;
+width: 100%;
+z-index: 1000;
+}
+header::before {
+content: '';
+position: absolute;
+top: 0;
+left: 0;
+right: 0;
+height: 4px;
+background: var(--gradient-primary);
+}
+.header-content {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 0 2rem;
+max-width: 100%;
+}
+header h1 {
+font-size: 1.75rem;
+font-weight: 400;
+display: flex;
+align-items: center;
+gap: 0.75rem;
+}
+header h1 i {
+color: var(--accent-primary);
+}
+.header-buttons {
+display: flex;
+gap: 10px;
+align-items: center;
+}
+.theme-toggle {
+background: var(--bg-card);
+border: none;
+color: var(--text-primary);
+width: 44px;
+height: 44px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+transition: all 0.3s ease;
+box-shadow: var(--shadow);
+}
+.theme-toggle:hover {
+transform: translateY(-2px);
+box-shadow: var(--shadow-hover);
+}
+.theme-toggle:focus {
+outline: none;
+box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+}
+.subtitle {
+font-size: 1.5rem;
+font-weight: 400;
+color: var(--text-primary);
+margin-left: 1rem;
+}
+.projector-grid {
+display: grid;
+gap: 1rem;
+padding: 1rem;
+flex: 1;
+overflow: auto;
+}
+.chart-container {
+background: var(--bg-secondary);
+padding: 1rem;
+border-radius: 8px;
+box-shadow: var(--shadow);
+height: 100%;
+position: relative;
+overflow: hidden;
+display: flex;
+flex-direction: column;
+}
+.chart-title {
+font-size: 1.125rem;
+color: var(--text-primary);
+display: flex;
+align-items: center;
+gap: 0.5rem;
+font-weight: 400;
+margin-bottom: 0.5rem;
+flex-shrink: 0;
+}
+.chart-wrapper {
+flex: 1;
+height: 100%;
+}
+.empty-message {
+text-align: center;
+color: var(--text-muted);
+font-size: 1.2rem;
+margin-top: 20vh;
+}
+@media (max-width: 768px) {
+.projector-grid {
+grid-template-columns: 1fr;
+}
+}
+</style>
+</head>
+<body>
+<header>
+<div class="header-content">
+  <h1>
+    <i class="fas fa-chart-line"></i> Dashboard Analytics Enterprise Pro
+  </h1>
+  <div class="header-buttons">
+    <span class="subtitle">Modo Projetor</span>
+    <button class="theme-toggle" id="theme-toggle">
+      <i class="fas fa-moon"></i>
+    </button>
+  </div>
+</div>
+</header>
+<div class="main-container">
+  <div class="projector-grid" id="projector-grid"></div>
+</div>
+<script>
+// Função para calcular quintil RFM
+function getQuintile(sortedAsc, val, higherBetter, n) {
+  if (n === 0) return 3;
+  if (n <= 5) {
+    return higherBetter ? (val >= sortedAsc[Math.floor((n - 1) / 2)] ? 5 : 1) : (val <= sortedAsc[Math.floor((n - 1) / 2)] ? 5 : 1);
+  }
+  if (higherBetter) {
+    if (val >= sortedAsc[Math.floor(n * 0.8)]) return 5;
+    if (val >= sortedAsc[Math.floor(n * 0.6)]) return 4;
+    if (val >= sortedAsc[Math.floor(n * 0.4)]) return 3;
+    if (val >= sortedAsc[Math.floor(n * 0.2)]) return 2;
+    return 1;
+  } else {
+    if (val <= sortedAsc[Math.floor(n * 0.2)]) return 5;
+    if (val <= sortedAsc[Math.floor(n * 0.4)]) return 4;
+    if (val <= sortedAsc[Math.floor(n * 0.6)]) return 3;
+    if (val <= sortedAsc[Math.floor(n * 0.8)]) return 2;
+    return 1;
+  }
+}
+// Função para obter segmento RFM
+function getSegment(r, f, m) {
+  if (r >= 4 && f >= 4 && m >= 4) return 'Campeões';
+  if (r >= 3 && f >= 4 && m >= 4) return 'Potencial Leal';
+  if (r >= 4 && f >= 3 && m >= 3) return 'Leal';
+  if (r >= 3 && f <= 2 && m >= 3) return 'Em Risco';
+  if (r <= 2 && f <= 2 && m <= 2) return 'Perdidos';
+  if (r <= 2 && f >= 3 && m <= 2) return 'Hibernando';
+  return 'Hibernando';
+}
+// Função para obter cor por segmento RFM
+function getColorForSegment(name) {
+  const colors = {
+    'Campeões': 'rgba(16, 185, 129, 0.8)',
+    'Potencial Leal': 'rgba(59, 130, 246, 0.8)',
+    'Leal': 'rgba(139, 92, 246, 0.8)',
+    'Em Risco': 'rgba(245, 158, 11, 0.8)',
+    'Perdidos': 'rgba(239, 68, 68, 0.8)',
+    'Hibernando': 'rgba(148, 163, 184, 0.8)'
+  };
+  return colors[name] || 'rgba(139, 92, 246, 0.8)';
+}
+// Função para calcular RFM
+function computeRFM(data) {
+  const hasCustomers = data.some(d => d.Customer_ID && d.Customer_ID !== '');
+  let customerData = data;
+  if (!hasCustomers) {
+    customerData = data.map((d, i) => ({
+      ...d,
+      Customer_ID: `SIM-CUST-${String(i + 1).padStart(5, '0')}`
+    }));
+  }
+  const customerMetrics = {};
+  customerData.forEach(item => {
+    const cust = item.Customer_ID;
+    if (!customerMetrics[cust]) {
+      customerMetrics[cust] = { recency: 12, frequency: 0, monetary: 0, lastMonth: 0 };
+    }
+    const monthNum = months.indexOf(item.Mes) + 1;
+    customerMetrics[cust].frequency += 1;
+    customerMetrics[cust].monetary += item.Receita_Total;
+    if (monthNum > customerMetrics[cust].lastMonth) {
+      customerMetrics[cust].lastMonth = monthNum;
+    }
+  });
+  const customers = Object.values(customerMetrics);
+  const n = customers.length;
+  if (n === 0) {
+    return { segments: [], newVsRecurrent: [], heatmap: [], rfmHeatmapMatrix: [], n: 0, averageFrequency: 0 };
+  }
+  customers.forEach(cust => {
+    cust.recency = 13 - cust.lastMonth;
+  });
+  const recencies = customers.map(c => c.recency);
+  const frequencies = customers.map(c => c.frequency);
+  const monetaries = customers.map(c => c.monetary);
+  const sortedRec = [...recencies].sort((a, b) => a - b);
+  const sortedFreq = [...frequencies].sort((a, b) => a - b);
+  const sortedMon = [...monetaries].sort((a, b) => a - b);
+  customers.forEach(cust => {
+    cust.rScore = getQuintile(sortedRec, cust.recency, false, n);
+    cust.fScore = getQuintile(sortedFreq, cust.frequency, true, n);
+    cust.mScore = getQuintile(sortedMon, cust.monetary, true, n);
+    cust.segment = getSegment(cust.rScore, cust.fScore, cust.mScore);
+  });
+  const userOrder = ['Campeões', 'Potencial Leal', 'Leal', 'Em Risco', 'Perdidos', 'Hibernando'];
+  const segmentCounts = userOrder.reduce((acc, seg) => { acc[seg] = 0; return acc; }, {});
+  customers.forEach(c => {
+    if (userOrder.includes(c.segment)) {
+      segmentCounts[c.segment]++;
+    } else {
+      segmentCounts['Hibernando']++;
+    }
+  });
+  const segments = userOrder.map(name => ({
+    name,
+    value: n > 0 ? ((segmentCounts[name] / n) * 100).toFixed(1) : '0.0',
+    color: getColorForSegment(name)
+  }));
+  const recurrentCount = customers.filter(c => c.frequency > 1).length;
+  const newCount = n - recurrentCount;
+  const newVsRecurrent = [
+    { label: 'Novos', value: (newCount / n * 100).toFixed(1), color: 'rgba(239, 68, 68, 0.8)' },
+    { label: 'Recorrentes', value: (recurrentCount / n * 100).toFixed(1), color: 'rgba(59, 130, 246, 0.8)' }
+  ];
+  const bubbleHeatmap = customers.map(cust => {
+    const custItems = customerData.filter(d => d.Customer_ID === cust.Customer_ID);
+    const avgROI = custItems.length > 0 ? custItems.reduce((s, it) => s + it.ROI_, 0) / custItems.length : 0;
+    return { x: cust.monetary / 1000, y: avgROI, r: Math.max(5, cust.frequency * 3) };
+  });
+  const rois = customers.map(c => {
+    const custItems = customerData.filter(d => d.Customer_ID === c.Customer_ID);
+    return custItems.length > 0 ? custItems.reduce((s, it) => s + it.ROI_, 0) / custItems.length : 0;
+  });
+  const sales = customers.map(c => c.monetary / 1000);
+  const sortedRois = [...rois].sort((a, b) => a - b);
+  const sortedSales = [...sales].sort((a, b) => a - b);
+  const matrix = Array(3).fill().map(() => Array(3).fill(0));
+  customers.forEach((cust, idx) => {
+    const roi = rois[idx];
+    const sale = sales[idx];
+    const roiLevel = getTernaryLevel(roi, sortedRois, true);
+    const salesLevel = getTernaryLevel(sale, sortedSales, true);
+    matrix[2 - roiLevel][salesLevel]++;
+  });
+  const total = customers.length;
+  const rfmHeatmapMatrix = matrix.map(row => row.map(val => ((val / total) * 100).toFixed(1)));
+  const averageFrequency = n > 0 ? customers.reduce((sum, c) => sum + c.frequency, 0) / n : 0;
+  return { segments, newVsRecurrent, heatmap: bubbleHeatmap, rfmHeatmapMatrix, n, averageFrequency };
+}
+// Função auxiliar para nível ternário
+function getTernaryLevel(val, sorted, higherBetter) {
+  const n = sorted.length;
+  if (n === 0) return 1;
+  const third = Math.floor(n / 3);
+  const twoThird = Math.floor(2 * n / 3);
+  if (higherBetter) {
+    if (val >= sorted[twoThird]) return 2;
+    if (val >= sorted[third]) return 1;
+    return 0;
+  } else {
+    if (val <= sorted[third]) return 2;
+    if (val <= sorted[twoThird]) return 1;
+    return 0;
+  }
+}
+// Função para calcular métricas dinâmicas
+function computeAllMetrics(data) {
+  const monthlyRevenue = months.reduce((acc, m) => { acc[m] = 0; return acc; }, {});
+  data.forEach(item => {
+    if (item.Mes && monthlyRevenue[item.Mes] !== undefined) {
+      monthlyRevenue[item.Mes] += item.Receita_Total || 0;
+    }
+  });
+  const activeMonths = months.filter(m => monthlyRevenue[m] > 0);
+  let totalGrowth = 0;
+  let growthCount = 0;
+  for (let i = 1; i < activeMonths.length; i++) {
+    const prevRev = monthlyRevenue[activeMonths[i - 1]];
+    const currRev = monthlyRevenue[activeMonths[i]];
+    if (prevRev > 0) {
+      totalGrowth += ((currRev - prevRev) / prevRev) * 100;
+      growthCount++;
+    }
+  }
+  const growth = growthCount > 0 ? totalGrowth / growthCount : 0;
+  const rfm = computeRFM(data);
+  const churn = rfm.newVsRecurrent.length > 0 ? 100 - parseFloat(rfm.newVsRecurrent[1].value) : 0;
+  const cancel = Math.floor((data.length / 10) * (churn / 100));
+  const uniqueClientes = rfm.n || 0;
+  const totalSKUs = [...new Set(data.map(d => d.SKU).filter(sku => sku))].length;
+  const somaQuantidade = data.reduce((sum, d) => sum + (d.Vendas_Qtd || 0), 0);
+  const mediaQuantidade = data.length > 0 ? somaQuantidade / data.length : 0;
+  const mediaPedidosClientes = rfm.averageFrequency || 0;
+  const metrics = {
+    faturamentoTotal: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0),
+    ticketMedio: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0) / Math.max(1, data.reduce((sum, item) => sum + (item.Vendas_Qtd || 0), 0)),
+    ltv: data.length > 0 ? data.reduce((sum, item) => sum + (item.LTV || 0), 0) / data.length : 0,
+    roi: data.length > 0 ? data.reduce((sum, item) => sum + (item.ROI_ || 0), 0) / data.length : 0,
+    roas: data.length > 0 ? data.reduce((sum, item) => sum + (item.ROAS || 0), 0) / data.length : 0,
+    ros: data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0) > 0 ? (data.reduce((sum, item) => sum + (item.Lucro_Liquido || 0), 0) / data.reduce((sum, item) => sum + (item.Receita_Total || 0), 0)) * 100 : 0,
+    cancelamentos: cancel,
+    churnRate: churn,
+    crescimentoMensal: growth,
+    lucroTotal: data.reduce((sum, item) => sum + (item.Lucro_Liquido || 0), 0),
+    totalRegistros: data.length,
+    totalClientes: uniqueClientes,
+    mediaPedidosClientes: mediaPedidosClientes,
+    totalSKUs: totalSKUs,
+    somaQuantidade: somaQuantidade,
+    mediaQuantidade: mediaQuantidade,
+    segmentosRFM: rfm.segments.length
+  };
+  return { metrics, rfm, growth, churn };
+}
+// Função para formatar valores
+function formatValue(value, key) {
+  if (value === undefined || value === null) return '';
+  if (['faturamentoTotal', 'lucroTotal', 'Receita_Total', 'Lucro_Liquido'].includes(key)) {
+    if (Math.abs(value) >= 1000000) {
+      return `R$ ${Math.sign(value) === -1 ? '-' : ''}${(Math.abs(value) / 1000000).toFixed(0)}M`;
+    } else {
+      return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
+  }
+  if (['ticketMedio', 'ltv', 'LTV', 'Preco_Venda', 'CAC'].includes(key)) {
+    if (Math.abs(value) >= 1000) {
+      return `R$ ${Math.sign(value) === -1 ? '-' : ''}${(Math.abs(value) / 1000).toFixed(0)}k`;
+    } else {
+      return `R$ ${value.toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
+    }
+  }
+  if (['roi', 'ros', 'ROI_', 'crescimentoMensal', 'churnRate'].includes(key)) {
+    return `${Math.round(value)}%`;
+  }
+  if (['roas', 'ROAS'].includes(key)) {
+    return `${value.toFixed(1)}x`;
+  }
+  if (['cancelamentos', 'Vendas_Qtd'].includes(key)) {
+    return value.toFixed(0);
+  }
+  if (typeof value === 'number') {
+    return value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  return value;
+}
+const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+const backgroundColors = [
+  'rgba(59, 130, 246, 0.8)',
+  'rgba(99, 102, 241, 0.8)',
+  'rgba(16, 185, 129, 0.8)',
+  'rgba(245, 158, 11, 0.8)',
+  'rgba(239, 68, 68, 0.8)',
+  'rgba(139, 92, 246, 0.8)',
+  'rgba(34, 197, 94, 0.8)',
+  'rgba(236, 72, 153, 0.8)'
+];
+let charts = {};
+let defaultColors = {};
+let currentData = JSON.parse(localStorage.getItem('uploadedData') || '[]');
+let selectedCharts = JSON.parse(localStorage.getItem('selectedCharts') || '[]');
+let computedMetrics = {};
+let rfmData = {};
+let crescimentoMensal = 0;
+let churnRateGlobal = 0;
+
+// Fallback para dados de amostra se localStorage estiver vazio (para teste standalone)
+if (currentData.length === 0) {
+  currentData = [
+    { Mes: 'Jan', Categoria: 'Eletrônicos', Canal: 'Amazon', Receita_Total: 10000, Custo_Total: 7000, Lucro_Liquido: 3000, ROI_: 30, ROAS: 4, LTV: 200, CAC: 50, Vendas_Qtd: 100, Gasto_Anuncio: 2500, Custo_Produto: 4500, Outros_Custos: 0, Customer_ID: 'C1' },
+    { Mes: 'Fev', Categoria: 'Eletrônicos', Canal: 'Shopee', Receita_Total: 15000, Custo_Total: 9000, Lucro_Liquido: 6000, ROI_: 67, ROAS: 5, LTV: 300, CAC: 40, Vendas_Qtd: 150, Gasto_Anuncio: 3000, Custo_Produto: 6000, Outros_Custos: 0, Customer_ID: 'C2' },
+    { Mes: 'Mar', Categoria: 'Roupas', Canal: 'Mercado Livre', Receita_Total: 12000, Custo_Total: 8000, Lucro_Liquido: 4000, ROI_: 50, ROAS: 4.5, LTV: 250, CAC: 45, Vendas_Qtd: 120, Gasto_Anuncio: 2700, Custo_Produto: 5300, Outros_Custos: 0, Customer_ID: 'C1' },
+    { Mes: 'Abr', Categoria: 'Roupas', Canal: 'Amazon', Receita_Total: 18000, Custo_Total: 11000, Lucro_Liquido: 7000, ROI_: 64, ROAS: 6, LTV: 350, CAC: 35, Vendas_Qtd: 180, Gasto_Anuncio: 3000, Custo_Produto: 8000, Outros_Custos: 0, Customer_ID: 'C3' },
+    { Mes: 'Mai', Categoria: 'Livros', Canal: 'Shopee', Receita_Total: 8000, Custo_Total: 5000, Lucro_Liquido: 3000, ROI_: 60, ROAS: 4, LTV: 150, CAC: 50, Vendas_Qtd: 200, Gasto_Anuncio: 2000, Custo_Produto: 3000, Outros_Custos: 0, Customer_ID: 'C4' },
+    { Mes: 'Jun', Categoria: 'Livros', Canal: 'Mercado Livre', Receita_Total: 9000, Custo_Total: 6000, Lucro_Liquido: 3000, ROI_: 50, ROAS: 4.5, LTV: 180, CAC: 45, Vendas_Qtd: 150, Gasto_Anuncio: 2000, Custo_Produto: 4000, Outros_Custos: 0, Customer_ID: 'C2' }
+  ];
+}
+
+// Fallback para gráficos selecionados se localStorage estiver vazio
+if (selectedCharts.length === 0) {
+  selectedCharts = ['roiProfitByCategory', 'financialComparison', 'costDistribution', 'nrrLine', 'clientsByRfmCategory', 'newVsRecurrent', 'rfmHeatmap'];
+}
+
+function updateMetrics() {
+  const result = computeAllMetrics(currentData);
+  computedMetrics = result.metrics;
+  rfmData = result.rfm;
+  crescimentoMensal = result.growth;
+  churnRateGlobal = result.churn;
+}
+updateMetrics();
+const grid = document.getElementById('projector-grid');
+const chartTitles = {
+  roiProfitByCategory: 'ROI e Lucro por Categoria',
+  financialComparison: 'Comparação Financeira por Categoria',
+  costDistribution: 'Distribuição de Custos',
+  nrrLine: 'NRR – Retenção de Receita Líquida',
+  clientsByRfmCategory: 'Clientes por Categoria RFM',
+  newVsRecurrent: 'Novos vs Recorrentes',
+  roiByChannel: 'ROI por Canal',
+  revenueByChannelOverTime: 'Receita por Canal ao Longo do Tempo',
+  salesShareByChannel: 'Participação de Vendas por Canal',
+  roasByCampaignChannel: 'ROAS por Canal de Campanha',
+  cacEvolution: 'Evolução do CAC',
+  cacVsLtv: 'CAC vs LTV',
+  adsByPlatform: 'Anúncios por Plataforma',
+  roiSalesCacProjection: 'Projeção de ROI, Vendas e CAC',
+  ltvClientsGrowth: 'Crescimento de LTV e Clientes',
+  rfmHeatmap: 'Mapa de Calor RFM: ROI vs Vendas'
+};
+const chartIcons = {
+  rfmHeatmap: 'fa-th'
+};
+function buildGrid() {
+  grid.innerHTML = '';
+  if (selectedCharts.length === 0) {
+    grid.innerHTML = '<p class="empty-message">Nenhum gráfico selecionado. Volte à página principal e selecione até 8 gráficos usando os checkboxes do projetor.</p>';
+    grid.style.gridTemplateColumns = '1fr';
+    grid.style.gridTemplateRows = '1fr';
+    return;
+  }
+  const numCharts = selectedCharts.length;
+  let colsPerRow = Math.ceil(numCharts / 2);
+  if (numCharts <= 4) {
+    colsPerRow = numCharts;
+    grid.style.gridTemplateRows = '1fr';
+  } else {
+    grid.style.gridTemplateRows = 'repeat(2, 1fr)';
+  }
+  grid.style.gridTemplateColumns = `repeat(${colsPerRow}, 1fr)`;
+  selectedCharts.forEach((key) => {
+    const container = document.createElement('div');
+    container.className = 'chart-container';
+    let titleText = key.replace(/([A-Z])/g, ' $1').trim().replace('Chart', '').trim();
+    titleText = titleText.charAt(0).toUpperCase() + titleText.slice(1);
+    const title = chartTitles[key] || titleText;
+    const iconClass = chartIcons[key] || 'fa-chart-line';
+    const wrapperContent = key === 'rfmHeatmap' ? `<div id="proj-${key}" class="rfm-heatmap" data-chart-key="${key}"></div>` : `<canvas id="proj-${key}" data-chart-key="${key}"></canvas>`;
+    container.innerHTML = `
+      <div class="chart-title"><i class="fas ${iconClass}"></i> ${title}</div>
+      <div class="chart-wrapper">${wrapperContent}</div>
+    `;
+    grid.appendChild(container);
+  });
+}
+function destroyAllCharts() {
+  Object.values(charts).forEach(chart => chart.destroy());
+  charts = {};
+  defaultColors = {};
+}
+function renderSelectedCharts() {
+  selectedCharts.forEach(key => {
+    const elem = document.getElementById(`proj-${key}`);
+    if (!elem) return;
+    if (key === 'rfmHeatmap') {
+      renderRFMHeatmap(elem);
+    } else {
+      const ctx = elem.getContext('2d');
+      switch (key) {
+        case 'roiProfitByCategory':
+          renderROIProfitByCategoryChart(ctx, key);
+          break;
+        case 'financialComparison':
+          renderFinancialComparisonChart(ctx, key);
+          break;
+        case 'costDistribution':
+          renderCostDistributionChart(ctx, key);
+          break;
+        case 'nrrLine':
+          renderNRRChart(ctx, key);
+          break;
+        case 'clientsByRfmCategory':
+          renderClientsByRfmCategoryChart(ctx, key);
+          break;
+        case 'newVsRecurrent':
+          renderNewVsRecurrentChart(ctx, key);
+          break;
+        case 'roiByChannel':
+          renderROIByChannelChart(ctx, key);
+          break;
+        case 'revenueByChannelOverTime':
+          renderRevenueByChannelOverTimeChart(ctx, key);
+          break;
+        case 'salesShareByChannel':
+          renderSalesShareByChannelChart(ctx, key);
+          break;
+        case 'roasByCampaignChannel':
+          renderROASByCampaignChannelChart(ctx, key);
+          break;
+        case 'cacEvolution':
+          renderCACEvolutionChart(ctx, key);
+          break;
+        case 'cacVsLtv':
+          renderCACVsLTVChart(ctx, key);
+          break;
+        case 'adsByPlatform':
+          renderAdsByPlatformChart(ctx, key);
+          break;
+        case 'roiSalesCacProjection':
+          renderROISalesCacProjectionChart(ctx, key);
+          break;
+        case 'ltvClientsGrowth':
+          renderLTVClientsGrowthChart(ctx, key);
+          break;
+        default:
+          break;
+      }
+    }
+  });
+}
+function renderROIProfitByCategoryChart(ctx, key) {
+  const categoryData = {};
+  currentData.forEach(item => {
+    const cat = item.Categoria || '';
+    if (!categoryData[cat]) {
+      categoryData[cat] = { rois: [], profits: 0 };
+    }
+    categoryData[cat].rois.push(item.ROI_ || 0);
+    categoryData[cat].profits += item.Lucro_Liquido || 0;
+  });
+  const categories = Object.keys(categoryData).sort();
+  const avgROIs = categories.map(cat => categoryData[cat].rois.reduce((sum, roi) => sum + roi, 0) / Math.max(1, categoryData[cat].rois.length));
+  const profitsK = categories.map(cat => categoryData[cat].profits / 1000);
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: categories,
+      datasets: [
+        {
+          label: 'ROI (%)',
+          data: avgROIs,
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Lucro Líquido (k)',
+          data: profitsK,
+          borderColor: '#6366f1',
+          backgroundColor: 'rgba(99, 102, 241, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          type: 'linear',
+          display: true,
+          position: 'left',
+          ticks: {
+            callback: function(value) { return value + '%'; },
+            color: '#94a3b8'
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y1: {
+          type: 'linear',
+          display: true,
+          position: 'right',
+          ticks: {
+            callback: function(value) { return value + 'k R$'; },
+            color: '#94a3b8'
+          },
+          grid: { drawOnChartArea: false }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#94a3b8' } }
+      }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderFinancialComparisonChart(ctx, key) {
+  const categoryFinancial = {};
+  currentData.forEach(item => {
+    const cat = item.Categoria || '';
+    if (!categoryFinancial[cat]) {
+      categoryFinancial[cat] = { revenue: 0, costs: 0, profit: 0 };
+    }
+    categoryFinancial[cat].revenue += item.Receita_Total || 0;
+    categoryFinancial[cat].costs += item.Custo_Total || 0;
+    categoryFinancial[cat].profit += item.Lucro_Liquido || 0;
+  });
+  const categories = Object.keys(categoryFinancial).sort();
+  const revenues = categories.map(cat => categoryFinancial[cat].revenue);
+  const costs = categories.map(cat => categoryFinancial[cat].costs);
+  const profits = categories.map(cat => categoryFinancial[cat].profit);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: categories,
+      datasets: [
+        {
+          label: 'Faturamento (R$)',
+          data: revenues,
+          backgroundColor: 'rgba(59, 130, 246, 0.7)',
+          borderColor: '#3b82f6',
+          borderWidth: 2,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Custos (R$)',
+          data: costs,
+          backgroundColor: 'rgba(99, 102, 241, 0.7)',
+          borderColor: '#6366f1',
+          borderWidth: 2,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Lucro (R$)',
+          data: profits,
+          backgroundColor: 'rgba(16, 185, 129, 0.7)',
+          borderColor: '#10b981',
+          borderWidth: 2,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); },
+            color: '#94a3b8'
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: {
+        legend: { labels: { color: '#94a3b8' } }
+      }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderCostDistributionChart(ctx, key) {
+  const totalAdSpend = currentData.reduce((sum, item) => sum + (item.Gasto_Anuncio || 0), 0);
+  const totalProductCost = currentData.reduce((sum, item) => sum + (item.Custo_Produto || 0), 0);
+  const totalOther = currentData.reduce((sum, item) => sum + (item.Outros_Custos || 0), 0);
+  const labels = ['Gasto Anúncio', 'Custo Produto', 'Outros Custos'];
+  const data = [totalAdSpend, totalProductCost, totalOther].filter(d => d > 0);
+  const colors = [
+    'rgba(99, 102, 241, 0.8)',
+    'rgba(16, 185, 129, 0.8)',
+    'rgba(59, 130, 246, 0.8)'
+  ].slice(0, data.length);
+  if (data.length === 0) {
+    charts[key] = new Chart(ctx, { type: 'bar', data: { labels: [], datasets: [] }, options: { responsive: true, maintainAspectRatio: false } });
+    return;
+  }
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels.slice(0, data.length),
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); },
+            color: '#94a3b8'
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderNRRChart(ctx, key) {
+  const monthlyRevenue = months.reduce((acc, m) => { acc[m] = 0; return acc; }, {});
+  currentData.forEach(item => {
+    if (item.Mes && monthlyRevenue[item.Mes] !== undefined) {
+      monthlyRevenue[item.Mes] += item.Receita_Total || 0;
+    }
+  });
+  const activeMonths = months.filter(m => monthlyRevenue[m] > 0).slice(-6);
+  if (activeMonths.length === 0) {
+    return;
+  }
+  const nrrData = activeMonths.map((m, i) => {
+    if (i === 0) return 100;
+    const prevM = activeMonths[i - 1];
+    const prevR = monthlyRevenue[prevM];
+    const currR = monthlyRevenue[m];
+    return prevR > 0 ? (currR / prevR) * 100 : 100;
+  });
+  const nrrLabels = activeMonths;
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: nrrLabels,
+      datasets: [{
+        data: nrrData,
+        borderColor: 'var(--accent-success)',
+        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+        tension: 0.3,
+        borderWidth: 4,
+        fill: true,
+        pointRadius: 6,
+        pointBackgroundColor: 'var(--accent-success)',
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 3,
+        pointHoverRadius: 8,
+        pointHoverBackgroundColor: 'var(--accent-success)',
+        pointHoverBorderColor: '#ffffff',
+        pointHoverBorderWidth: 3
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          min: Math.min(...nrrData) - 10 || 90,
+          ticks: {
+            callback: function(value) { return value + '%'; },
+            color: 'rgba(255, 255, 255, 0.7)',
+            font: { size: 13, weight: '500' }
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)', drawBorder: false }
+        },
+        x: {
+          ticks: { color: 'rgba(255, 255, 255, 0.7)', font: { size: 13, weight: '500' } },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { display: false } },
+      elements: {
+        point: { radius: 6, hoverRadius: 8 },
+        line: { borderCapStyle: 'round', borderJoinStyle: 'round' }
+      },
+      interaction: { intersect: false, mode: 'index' },
+      animation: { duration: 2000, easing: 'easeInOutQuart' }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderClientsByRfmCategoryChart(ctx, key) {
+  const labels = rfmData.segments.map(s => s.name);
+  const data = rfmData.segments.map(s => parseFloat(s.value));
+  const colors = rfmData.segments.map(s => s.color);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return value + '%'; },
+            color: '#94a3b8'
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderNewVsRecurrentChart(ctx, key) {
+  const labels = rfmData.newVsRecurrent.map(d => d.label);
+  const data = rfmData.newVsRecurrent.map(d => parseFloat(d.value));
+  const colors = rfmData.newVsRecurrent.map(d => d.color);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: labels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: {
+            callback: function(value) { return value + '%'; },
+            color: '#94a3b8'
+          },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderROIByChannelChart(ctx, key) {
+  const channelData = {};
+  currentData.forEach(item => {
+    const ch = item.Canal || '';
+    if (!channelData[ch]) {
+      channelData[ch] = { sumROI: 0, count: 0 };
+    }
+    channelData[ch].sumROI += item.ROI_ || 0;
+    channelData[ch].count++;
+  });
+  const channels = Object.keys(channelData).sort();
+  const avgROIs = channels.map(ch => channelData[ch].count > 0 ? channelData[ch].sumROI / channelData[ch].count : 0);
+  const colors = backgroundColors.slice(0, channels.length);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: channels,
+      datasets: [{
+        label: 'ROI (%)',
+        data: avgROIs,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: function(value) { return value + '%'; }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderRevenueByChannelOverTimeChart(ctx, key) {
+  const channelMonthRevenue = {};
+  currentData.forEach(item => {
+    const ch = item.Canal || '';
+    const m = item.Mes || '';
+    if (!channelMonthRevenue[ch]) {
+      channelMonthRevenue[ch] = {};
+    }
+    if (!channelMonthRevenue[ch][m]) {
+      channelMonthRevenue[ch][m] = 0;
+    }
+    channelMonthRevenue[ch][m] += (item.Receita_Total || 0) / 1000;
+  });
+  const channels = Object.keys(channelMonthRevenue).sort();
+  const datasets = channels.map((ch, index) => {
+    const data = months.map(m => channelMonthRevenue[ch][m] || 0);
+    const color = backgroundColors[index % backgroundColors.length];
+    return {
+      label: ch,
+      data: data,
+      borderColor: color.replace('0.8', '1'),
+      backgroundColor: color.replace('0.8', '0.1'),
+      tension: 0.1,
+      fill: true,
+      borderWidth: 2,
+      stack: 'Stack 0'
+    };
+  });
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: datasets
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          stacked: true,
+          ticks: { callback: function(value) { return value + 'k R$'; }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderSalesShareByChannelChart(ctx, key) {
+  const channelRevenue = {};
+  currentData.forEach(item => {
+    const ch = item.Canal || '';
+    if (!channelRevenue[ch]) {
+      channelRevenue[ch] = 0;
+    }
+    channelRevenue[ch] += item.Receita_Total || 0;
+  });
+  const channels = Object.keys(channelRevenue).sort();
+  const data = channels.map(ch => channelRevenue[ch]);
+  const colors = backgroundColors.slice(0, channels.length);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: channels,
+      datasets: [{
+        data: data,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 2
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderROASByCampaignChannelChart(ctx, key) {
+  const channelData = {};
+  currentData.forEach(item => {
+    const ch = item.Canal || '';
+    if (!channelData[ch]) {
+      channelData[ch] = { totalRevenue: 0, totalAdSpend: 0 };
+    }
+    channelData[ch].totalRevenue += item.Receita_Total || 0;
+    channelData[ch].totalAdSpend += item.Gasto_Anuncio || 0;
+  });
+  const channels = Object.keys(channelData).sort();
+  const roasValues = channels.map(ch => channelData[ch].totalAdSpend > 0 ? channelData[ch].totalRevenue / channelData[ch].totalAdSpend : 0);
+  const colors = backgroundColors.slice(0, channels.length);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: channels,
+      datasets: [{
+        label: 'ROAS (x)',
+        data: roasValues,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderCACEvolutionChart(ctx, key) {
+  const categoryMonthCAC = {};
+  const categoryVolume = {};
+  currentData.forEach(item => {
+    const cat = item.Categoria || '';
+    if (!categoryVolume[cat]) {
+      categoryVolume[cat] = 0;
+    }
+    categoryVolume[cat] += item.Vendas_Qtd || 0;
+  });
+  const sortedCategories = Object.keys(categoryVolume).sort((a, b) => categoryVolume[b] - categoryVolume[a]).slice(0, 3);
+  currentData.forEach(item => {
+    const cat = item.Categoria || '';
+    if (!sortedCategories.includes(cat)) return;
+    const m = item.Mes || '';
+    if (!categoryMonthCAC[cat]) {
+      categoryMonthCAC[cat] = {};
+    }
+    if (!categoryMonthCAC[cat][m]) {
+      categoryMonthCAC[cat][m] = { totalAdSpend: 0, totalQty: 0 };
+    }
+    categoryMonthCAC[cat][m].totalAdSpend += item.Gasto_Anuncio || 0;
+    categoryMonthCAC[cat][m].totalQty += item.Vendas_Qtd || 0;
+  });
+  const datasets = sortedCategories.map((cat, index) => {
+    const data = months.map(m => {
+      const monthData = categoryMonthCAC[cat][m];
+      return monthData && monthData.totalQty > 0 ? monthData.totalAdSpend / monthData.totalQty : 0;
+    });
+    const color = backgroundColors[index % backgroundColors.length];
+    return {
+      label: cat,
+      data: data,
+      borderColor: color.replace('0.8', '1'),
+      backgroundColor: color.replace('0.8', '0.1'),
+      tension: 0.1,
+      fill: false,
+      borderWidth: 2
+    };
+  });
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: months,
+      datasets: datasets
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { callback: function(value) { return 'R$ ' + value.toFixed(0); }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderCACVsLTVChart(ctx, key) {
+  const monthCAC = {};
+  const monthLTV = {};
+  currentData.forEach(item => {
+    const m = item.Mes || '';
+    if (!monthCAC[m]) {
+      monthCAC[m] = { totalCAC: 0, count: 0 };
+    }
+    if (!monthLTV[m]) {
+      monthLTV[m] = { totalLTV: 0, count: 0 };
+    }
+    monthCAC[m].totalCAC += item.CAC || 0;
+    monthCAC[m].count++;
+    monthLTV[m].totalLTV += item.LTV || 0;
+    monthLTV[m].count++;
+  });
+  const monthsWithData = months.filter(m => monthCAC[m] || monthLTV[m]);
+  const cacData = monthsWithData.map(m => {
+    const data = monthCAC[m];
+    return data && data.count > 0 ? data.totalCAC / data.count : 0;
+  });
+  const ltvData = monthsWithData.map(m => {
+    const data = monthLTV[m];
+    return data && data.count > 0 ? data.totalLTV / data.count : 0;
+  });
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: monthsWithData,
+      datasets: [
+        {
+          label: 'CAC (R$)',
+          data: cacData,
+          borderColor: 'rgba(245, 158, 11, 1)',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        },
+        {
+          label: 'LTV (R$)',
+          data: ltvData,
+          borderColor: 'rgba(16, 185, 129, 1)',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          beginAtZero: true,
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderAdsByPlatformChart(ctx, key) {
+  const platformData = {};
+  currentData.forEach(item => {
+    const plat = item.Origem_Ads || '';
+    if (!platformData[plat]) {
+      platformData[plat] = 0;
+    }
+    platformData[plat] += item.Receita_Total || 0;
+  });
+  const platforms = Object.keys(platformData).sort();
+  const revenues = platforms.map(plat => platformData[plat]);
+  const colors = backgroundColors.slice(0, platforms.length);
+  charts[key] = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels: platforms,
+      datasets: [{
+        label: 'Desempenho (R$ Receita)',
+        data: revenues,
+        backgroundColor: colors,
+        borderColor: colors.map(c => c.replace('0.8', '1')),
+        borderWidth: 1
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      indexAxis: 'y',
+      scales: {
+        x: {
+          beginAtZero: true,
+          ticks: { callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderROISalesCacProjectionChart(ctx, key) {
+  const avgROI = computedMetrics.roi || 0;
+  const totalSales = currentData.reduce((sum, item) => sum + (item.Vendas_Qtd || 0), 0);
+  const avgCAC = computedMetrics.roi > 0 ? avgROI : 0;
+  const growthRate = crescimentoMensal / 100;
+  const labels = ['Atual', 'Proj +1M', 'Proj +2M'];
+  const roiData = [avgROI, avgROI * (1 + growthRate), avgROI * (1 + 2 * growthRate)];
+  const salesData = [totalSales, totalSales * (1 + growthRate), totalSales * (1 + 2 * growthRate)];
+  const cacData = [avgCAC, avgCAC * (1 - growthRate * 0.5), avgCAC * (1 - growthRate)];
+  charts[key] = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: labels,
+      datasets: [
+        {
+          label: 'ROI (%)',
+          data: roiData,
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        },
+        {
+          label: 'CAC (R$)',
+          data: cacData,
+          borderColor: '#f59e0b',
+          backgroundColor: 'rgba(245, 158, 11, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Vendas (Qtd)',
+          data: salesData,
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y1'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          type: 'linear',
+          display: true,
+          position: 'left',
+          ticks: { callback: function(value) { return value + '%'; }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y1: {
+          type: 'linear',
+          display: true,
+          position: 'right',
+          ticks: { color: '#94a3b8' },
+          grid: { drawOnChartArea: false }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderLTVClientsGrowthChart(ctx, key) {
+  const quarterMap = { 'Jan': 'Q1', 'Fev': 'Q1', 'Mar': 'Q1', 'Abr': 'Q2', 'Mai': 'Q2', 'Jun': 'Q2', 'Jul': 'Q3', 'Ago': 'Q3', 'Set': 'Q3', 'Out': 'Q4', 'Nov': 'Q4', 'Dez': 'Q4' };
+  const quarterData = {};
+  currentData.forEach(item => {
+    const q = quarterMap[item.Mes] || 'Q4';
+    if (!quarterData[q]) {
+      quarterData[q] = { totalLTV: 0, totalClients: 0 };
+    }
+    quarterData[q].totalLTV += ((item.LTV || 0) * (item.Vendas_Qtd || 0));
+    quarterData[q].totalClients += (item.Vendas_Qtd || 0);
+  });
+  const quarters = ['Q1', 'Q2', 'Q3', 'Q4'].filter(q => quarterData[q]);
+  const ltvCumul = quarters.reduce((acc, q, i) => {
+    acc.push((acc[i - 1] || 0) + (quarterData[q]?.totalLTV || 0));
+    return acc;
+  }, []);
+  const clientsCumul = quarters.reduce((acc, q, i) => {
+    acc.push((acc[i - 1] || 0) + (quarterData[q]?.totalClients || 0));
+    return acc;
+  }, []);
+  charts[key] = new Chart(ctx, {
+    data: {
+      labels: quarters,
+      datasets: [
+        {
+          label: 'LTV Acumulado (R$)',
+          data: ltvCumul,
+          type: 'line',
+          borderColor: '#3b82f6',
+          backgroundColor: 'rgba(59, 130, 246, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y'
+        },
+        {
+          label: 'Clientes Acumulados',
+          data: clientsCumul,
+          type: 'line',
+          borderColor: '#10b981',
+          backgroundColor: 'rgba(16, 185, 129, 0.1)',
+          borderWidth: 3,
+          fill: false,
+          yAxisID: 'y1'
+        },
+        {
+          label: 'Área LTV',
+          data: ltvCumul,
+          type: 'line',
+          borderColor: 'transparent',
+          backgroundColor: 'rgba(59, 130, 246, 0.2)',
+          fill: '+1',
+          yAxisID: 'y'
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        y: {
+          type: 'linear',
+          display: true,
+          position: 'left',
+          ticks: { callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); }, color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        },
+        y1: {
+          type: 'linear',
+          display: true,
+          position: 'right',
+          ticks: { color: '#94a3b8' },
+          grid: { drawOnChartArea: false }
+        },
+        x: {
+          ticks: { color: '#94a3b8' },
+          grid: { display: true, color: 'rgba(148, 163, 184, 0.2)' }
+        }
+      },
+      plugins: { legend: { labels: { color: '#94a3b8' } } }
+    }
+  });
+  defaultColors[key] = JSON.parse(JSON.stringify(charts[key].config.data.datasets.map(ds => ({ backgroundColor: ds.backgroundColor, borderColor: ds.borderColor }))));
+}
+function renderRFMHeatmap(elem) {
+  elem.innerHTML = '';
+  const table = document.createElement('table');
+  table.className = 'rfm-heatmap-table';
+  const thead = document.createElement('thead');
+  thead.innerHTML = '<tr><th>ROI</th><th>Baixo</th><th>Médio</th><th>Alto</th></tr>';
+  table.appendChild(thead);
+  const tbody = document.createElement('tbody');
+  const levels = ['Alto', 'Médio', 'Baixo'];
+  rfmData.rfmHeatmapMatrix.forEach((row, i) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<th>${levels[i]}</th>`;
+    row.forEach((val, j) => {
+      const level = Math.max(i, j);
+      const className = level === 0 ? 'cell-low' : level === 1 ? 'cell-med' : 'cell-high';
+      tr.innerHTML += `<td class="${className}"><span class="cell-value">${val}%</span></td>`;
+    });
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  elem.appendChild(table);
+  const labelsDiv = document.createElement('div');
+  labelsDiv.className = 'rfm-heatmap-labels';
+  labelsDiv.innerHTML = '<div>Baixo</div><div>Médio</div><div>Alto</div>';
+  elem.appendChild(labelsDiv);
+}
+// Theme toggle
+const themeToggle = document.getElementById('theme-toggle');
+const currentTheme = localStorage.getItem('theme') || 'dark';
+if (currentTheme === 'light') {
+  document.body.classList.add('light-theme');
+  themeToggle.innerHTML = '<i class="fas fa-sun"></i>';
+} else {
+  themeToggle.innerHTML = '<i class="fas fa-moon"></i>';
+}
+themeToggle.addEventListener('click', () => {
+  document.body.classList.toggle('light-theme');
+  const newTheme = document.body.classList.contains('light-theme') ? 'light' : 'dark';
+  localStorage.setItem('theme', newTheme);
+  themeToggle.innerHTML = newTheme === 'light' ? '<i class="fas fa-sun"></i>' : '<i class="fas fa-moon"></i>';
+});
+// Sync with index via storage events
+window.addEventListener('storage', (e) => {
+  if (e.key === 'uploadedData') {
+    currentData = JSON.parse(e.newValue || '[]');
+    updateMetrics();
+    destroyAllCharts();
+    renderSelectedCharts();
+  } else if (e.key === 'selectedCharts') {
+    selectedCharts = JSON.parse(e.newValue || '[]');
+    destroyAllCharts();
+    buildGrid();
+    renderSelectedCharts();
+  }
+});
+buildGrid();
+renderSelectedCharts();
+</script>
+</body>
+</html>
